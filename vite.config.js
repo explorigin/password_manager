@@ -6,5 +6,11 @@ export default defineConfig({
   plugins: [svelte()],
   preview: {
     allowedHosts: ["dev.thecookiejar.me"]
-  }
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./tests/setup.js'],
+    include: ['src/**/*.test.js', 'tests/**/*.test.js'],
+  },
 })
