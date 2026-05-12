@@ -11,6 +11,7 @@ export default defineConfig(({ command }) => ({
           inlineStyles: true,
           inlineScripts: true,
           removeUnusedCss: true,
+          removeViteModuleLoader: true,
         })]
       : []),
   ],
