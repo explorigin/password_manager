@@ -89,18 +89,18 @@
     <!-- Content area -->
     <div class="content-area">
       {#if viewMode === 'list'}
-        <EntryList on:select={goDetail} on:add={() => goForm(null)} />
+        <EntryList onSelect={goDetail} onAdd={() => goForm(null)} />
       {:else if viewMode === 'detail' && selectedEntryId}
         <EntryDetail
           entryId={selectedEntryId}
-          on:edit={() => goForm(selectedEntryId)}
-          on:back={goList}
+          onEdit={() => goForm(selectedEntryId)}
+          onBack={goList}
         />
       {:else if viewMode === 'form'}
         <EntryForm
           entryId={selectedEntryId}
-          on:save={goList}
-          on:cancel={handleBack}
+          onSave={goList}
+          onCancel={handleBack}
         />
       {/if}
     </div>

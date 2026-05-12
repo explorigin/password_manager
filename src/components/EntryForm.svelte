@@ -103,7 +103,7 @@
       <div class="error-banner">{error}</div>
     {/if}
 
-    <form class="form-card" submitHandler={handleSubmit}>
+    <form class="form-card" onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       {#if formErrors.length > 0}
         <div class="validation-errors">
           {#each formErrors as err}
