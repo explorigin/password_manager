@@ -35,10 +35,11 @@
     loading = false
   }
 
-  // Reload when search query or active group filter changes
+  // Reload when search query, active group filter, or refresh trigger changes
   $effect(() => {
     searchStore.query
     searchStore.activeGroupId
+    searchStore.refreshTrigger
     loadEntries()
   })
 </script>

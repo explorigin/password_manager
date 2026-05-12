@@ -1,7 +1,7 @@
 <script>
   import { getGroups, addGroup, updateGroup, deleteGroup, getEntryCountsByGroup } from '../lib/storage/db.js'
   import { createGroup, validateGroup } from '../lib/models/schema.js'
-  import { search } from '../lib/stores/search.svelte.js'
+  import { search as searchStore } from '../lib/stores/search.svelte.js'
 
   let groups = $state([])
   let entryCounts = $state(new Map())
@@ -26,7 +26,12 @@
     groups = g
     entryCounts = counts
   }
-  loadData()
+
+  // Initial load + refresh after import/export
+  $effect(() => {
+    searchStore.refreshTrigger
+    loadData()
+  })
 
   function openGroupForm(group = null) {
     if (group) {
@@ -69,8 +74,8 @@
   async function confirmDeleteGroup(groupId) {
     try {
       await deleteGroup(groupId)
-      if (search.activeGroupId === groupId) {
-        search.activeGroupId = 'all'
+      if (searchStore.activeGroupId === groupId) {
+        searchStore.activeGroupId = 'all'
       }
       showDeleteGroupConfirm = null
       await loadData()
@@ -89,15 +94,15 @@
     <input
       type="text"
       placeholder="Search entries..."
-      value={search.query}
-      onInput={(e) => search.query = e.target.value}
+      value={searchStore.query}
+      onInput={(e) => searchStore.query = e.target.value}
     />
   </div>
 
   <nav class="groups-nav">
     <button
-      class="group-item {search.activeGroupId === 'all' ? 'active' : ''}"
-      onclick={() => search.activeGroupId = 'all'}
+      class="group-item {searchStore.activeGroupId === 'all' ? 'active' : ''}"
+      onclick={() => searchStore.activeGroupId = 'all'}
     >
       <span class="group-icon">📋</span>
       <span class="group-name">All Entries</span>
@@ -106,8 +111,8 @@
     {#each groups as group}
       <div class="group-row">
         <button
-          class="group-item {search.activeGroupId === group.id ? 'active' : ''}"
-          onclick={() => search.activeGroupId = group.id}
+          class="group-item {searchStore.activeGroupId === group.id ? 'active' : ''}"
+          onclick={() => searchStore.activeGroupId = group.id}
         >
           <span class="group-color" style="background-color: {group.color || '#6c63ff'}"></span>
           <span class="group-name">{group.name}</span>

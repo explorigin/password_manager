@@ -1,5 +1,6 @@
 <script>
   import { exportAll, importAll } from '../lib/storage/db.js'
+  import { search as searchStore } from '../lib/stores/search.svelte.js'
 
   let showExport = $state(false)
   let showImport = $state(false)
@@ -49,6 +50,7 @@
 
       const result = await importAll(data, importMode)
       importResult = result
+      searchStore.refresh()
     } catch (e) {
       importError = 'Import failed: ' + e.message
     }
