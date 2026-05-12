@@ -1,6 +1,7 @@
 <script>
   import { exportAll, importAll } from '../lib/storage/db.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
+  import { app } from '../lib/stores/app.svelte.js'
 
   let showExport = $state(false)
   let showImport = $state(false)
@@ -10,6 +11,8 @@
   let importing = $state(false)
   let exportData = $state(null)
   let exporting = $state(false)
+  let sourcePassword = $state('')
+  let parsedFileData = $state(null)
 
   async function handleExport() {
     exporting = true
@@ -30,13 +33,13 @@
     exporting = false
   }
 
-  async function handleImport(event) {
+  async function handleFileSelect(event) {
     const file = event.target.files[0]
     if (!file) return
 
-    importing = true
     importError = ''
     importResult = null
+    sourcePassword = ''
 
     try {
       const text = await file.text()
@@ -44,20 +47,40 @@
 
       if (!data.entries || !data.groups) {
         importError = 'Invalid file format — missing entries or groups data'
-        importing = false
         return
       }
 
-      const result = await importAll(data, importMode)
+      parsedFileData = data
+    } catch (e) {
+      importError = 'Failed to parse file: ' + e.message
+    }
+
+    // Reset file input
+    event.target.value = ''
+  }
+
+  async function handleImportSubmit() {
+    if (!parsedFileData) return
+    if (!sourcePassword.trim()) {
+      importError = 'Source vault password is required'
+      return
+    }
+
+    importing = true
+    importError = ''
+    importResult = null
+
+    try {
+      const result = await importAll(parsedFileData, importMode, sourcePassword, app.encryptionKey)
       importResult = result
+      sourcePassword = ''
+      parsedFileData = null
       searchStore.refresh()
     } catch (e) {
       importError = 'Import failed: ' + e.message
     }
 
     importing = false
-    // Reset file input
-    event.target.value = ''
   }
 </script>
 
@@ -78,7 +101,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
       <div class="modal" role="dialog" aria-modal="true" aria-label="Export vault" tabindex="-1" onclick={(e) => e.stopPropagation()}>
         <h3>Export Vault</h3>
-        <p>All entries and groups will be exported as encrypted JSON. You'll need your master password to import them later.</p>
+        <p>All entries and groups will be exported. You'll need the source vault's master password when importing into another vault.</p>
         <div class="modal-actions">
           <button class="btn btn-primary" onclick={handleExport} disabled={exporting}>
             {exporting ? 'Exporting...' : '📤 Export JSON'}
@@ -107,6 +130,37 @@
               ({importResult.skipped} skipped)
             {/if}
           </div>
+        {:else if parsedFileData}
+          <p>File loaded. Enter the <strong>source vault's master password</strong> to decrypt and re-encrypt entries under your current vault.</p>
+
+          <div class="form-group">
+            <label for="source-password" class="file-label">Source vault password</label>
+            <input
+              id="source-password"
+              type="password"
+              bind:value={sourcePassword}
+              placeholder="Enter source vault password"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="import-mode">
+            <label class="radio-label">
+              <input type="radio" name="importMode" value="merge" bind:group={importMode} />
+              <span>Merge — add to existing data</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="importMode" value="replace" bind:group={importMode} />
+              <span>Replace — clear all existing data first</span>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary" onclick={handleImportSubmit} disabled={importing}>
+              {importing ? 'Importing...' : '📥 Import'}
+            </button>
+            <button class="btn btn-ghost" onclick={() => { parsedFileData = null; sourcePassword = ''; }}>Cancel</button>
+          </div>
         {:else}
           <p>Select how to handle existing data:</p>
 
@@ -127,7 +181,7 @@
               id="import-file"
               type="file"
               accept=".json,application/json"
-              onchange={handleImport}
+              onchange={handleFileSelect}
               disabled={importing}
             />
           </div>
@@ -245,5 +299,25 @@
   input[type="file"] {
     font-size: 0.85rem;
     padding: 8px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group input[type="password"] {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-sizing: border-box;
+  }
+
+  .form-group input[type="password"]:focus {
+    outline: none;
+    border-color: var(--color-primary);
   }
 </style>
