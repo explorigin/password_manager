@@ -24,13 +24,16 @@ npm run dev        # http://localhost:5173
 ## Production Build
 
 ```bash
-npm run build      # → dist/ (static files)
+npm run build      # → dist/index.html (single self-contained file)
 npm run preview    # test the production build locally
 ```
 
-The `dist/` folder contains fully static HTML/CSS/JS that works from:
+The build produces a **single `dist/index.html`** file with all JavaScript, CSS, and assets (including favicon) inlined as data URIs. No external files, no network requests — it works from:
 - `file://` protocol (open `dist/index.html` directly)
 - Any static web server (nginx, Apache, GitHub Pages, etc.)
+- USB stick, email attachment, or any offline medium
+
+The single-file output is handled by [`vite-plugin-singlefile`](https://www.npmjs.com/package/vite-plugin-singlefile) for JS/CSS inlining, plus a post-build script that inlines the favicon SVG and removes leftover asset files.
 
 ## Architecture
 
@@ -57,6 +60,8 @@ src/
 │       └── security.svelte.js      # Auto-lock timer, visibility detection
 └── styles/
     └── main.css                    # Dark theme, CSS variables, responsive
+scripts/
+    └── inline-assets.js            # Post-build: inlines favicon, removes leftover files
 ```
 
 ### Encryption Flow
@@ -107,8 +112,9 @@ npm run preview      # Preview production build
 
 ### Stack
 
-- **Svelte 5** — Runes-based reactivity (`$state`, `$derived`, `$effect`)
+- **Svelte 5** — Runes-based reactivity (`$state`, `$derived`, `$effect`), props-based event passing
 - **Vite 8** — Build tool and dev server
+- **vite-plugin-singlefile** — Inlines all JS/CSS into a single HTML file
 - **idb** — Promise-based IndexedDB wrapper
 - **Web Crypto API** — Native browser cryptography (no external crypto libraries)
 - **Vanilla CSS** — Dark theme with CSS custom properties, no preprocessors
