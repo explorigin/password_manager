@@ -16,6 +16,7 @@ export default defineConfig(({ command }) => ({
   ],
   build: {
     target: 'esnext',
+    minify: false,
   },
   preview: {
     allowedHosts: ["dev.thecookiejar.me"]
