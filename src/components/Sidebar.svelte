@@ -28,12 +28,6 @@
   }
   loadData()
 
-  // Reload periodically
-  const intervalId = setInterval(loadData, 3000)
-  $effect(() => {
-    return () => clearInterval(intervalId)
-  })
-
   function openGroupForm(group = null) {
     if (group) {
       editingGroupId = group.id

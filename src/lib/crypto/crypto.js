@@ -7,6 +7,8 @@
  * The derived encryption key is kept in memory only — never written to disk.
  */
 
+import { generateId } from '../models/schema.js'
+
 const PBKDF2_ITERATIONS = 100_000
 const SALT_LENGTH = 16 // bytes
 const IV_LENGTH = 12   // bytes (recommended for AES-GCM)

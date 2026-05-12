@@ -35,12 +35,11 @@
     loading = false
   }
 
-  loadEntries()
-
-  // Reload when search or filter changes (polling-based reactivity)
-  const intervalId = setInterval(loadEntries, 1000)
+  // Reload when search query or active group filter changes
   $effect(() => {
-    return () => clearInterval(intervalId)
+    searchStore.query
+    searchStore.activeGroupId
+    loadEntries()
   })
 </script>
 

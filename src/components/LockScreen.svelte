@@ -86,7 +86,7 @@
       <div class="error-banner" role="alert">{error}</div>
     {/if}
 
-    <form submitHandler={handleSubmit} class="lock-form">
+    <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="lock-form">
       <div class="form-group">
         <label for="master-password">Master Password</label>
         <input
