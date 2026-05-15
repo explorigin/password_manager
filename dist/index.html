@@ -2326,20 +2326,6 @@ function merge_text_nodes(text) {
 //#endregion
 //#region node_modules/svelte/src/internal/client/dom/elements/misc.js
 /**
-* @param {HTMLElement} dom
-* @param {boolean} value
-* @returns {void}
-*/
-function autofocus(dom, value) {
-	if (value) {
-		const body = document.body;
-		dom.autofocus = true;
-		queue_micro_task(() => {
-			if (document.activeElement === body) dom.focus();
-		});
-	}
-}
-/**
 * The child of a textarea actually corresponds to the defaultValue property, so we need
 * to remove it upon hydration to avoid a bug when someone resets the form value.
 * @param {HTMLTextAreaElement} dom
@@ -4192,6 +4178,36 @@ function head(hash, render_fn) {
 	}
 }
 //#endregion
+//#region node_modules/svelte/src/internal/client/dom/elements/actions.js
+/** @import { ActionPayload } from '#client' */
+/**
+* @template P
+* @param {Element} dom
+* @param {(dom: Element, value?: P) => ActionPayload<P>} action
+* @param {() => P} [get_value]
+* @returns {void}
+*/
+function action(dom, action, get_value) {
+	effect(() => {
+		var payload = untrack(() => action(dom, get_value?.()) || {});
+		if (get_value && payload?.update) {
+			var inited = false;
+			/** @type {P} */
+			var prev = {};
+			render_effect(() => {
+				var value = get_value();
+				deep_read_state(value);
+				if (inited && safe_not_equal(prev, value)) {
+					prev = value;
+					/** @type {Function} */ payload.update(value);
+				}
+			});
+			inited = true;
+		}
+		if (payload?.destroy) return () => payload.destroy();
+	});
+}
+//#endregion
 //#region node_modules/svelte/src/internal/shared/attributes.js
 var whitespace = [..." 	\n\r\f\xA0\v﻿"];
 /**
@@ -5615,6 +5631,15 @@ async function importAll(data, mode = "merge", sourcePassword = "", targetKey = 
 	};
 }
 //#endregion
+//#region src/lib/autofocus.js
+/**
+* Action that autofocuses an element after mount when the condition is truthy.
+* Uses a microtask to ensure the element is fully rendered.
+*/
+function autofocus(node, condition = true) {
+	if (condition) queueMicrotask(() => node.focus());
+}
+//#endregion
 //#region src/components/LockScreen.svelte
 var root_1$8 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-7sq1ct" role="alert"> </div>`);
 var root_2$6 = /* @__PURE__ */ from_html(`<div class="form-group"><label for="confirm-password">Confirm Password</label> <input id="confirm-password" type="password" placeholder="Confirm master password" autocomplete="new-password"/></div>`);
@@ -5697,7 +5722,8 @@ function LockScreen($$anchor, $$props) {
 	var div_3 = child(form);
 	var input = sibling(child(div_3), 2);
 	remove_input_defaults(input);
-	autofocus(input, true);
+	effect(() => bind_value(input, () => get(masterPassword), ($$value) => set(masterPassword, $$value)));
+	action(input, ($$node) => autofocus?.($$node));
 	reset(div_3);
 	var node_1 = sibling(div_3, 2);
 	var consequent_1 = ($$anchor) => {
@@ -5732,7 +5758,6 @@ function LockScreen($$anchor, $$props) {
 		e.preventDefault();
 		handleSubmit();
 	});
-	bind_value(input, () => get(masterPassword), ($$value) => set(masterPassword, $$value));
 	append($$anchor, div);
 	pop();
 }
@@ -5913,6 +5938,8 @@ function Sidebar($$anchor, $$props) {
 		var div_8 = sibling(node_2, 2);
 		var input_1 = sibling(child(div_8), 2);
 		remove_input_defaults(input_1);
+		effect(() => bind_value(input_1, () => get(groupName), ($$value) => set(groupName, $$value)));
+		action(input_1, ($$node, $$action_arg) => autofocus?.($$node, $$action_arg), () => !get(editingGroupId));
 		reset(div_8);
 		var div_9 = sibling(div_8, 2);
 		var div_10 = sibling(child(div_9), 2);
@@ -5942,7 +5969,6 @@ function Sidebar($$anchor, $$props) {
 		});
 		delegated("click", div_5, () => set(showGroupForm, false));
 		delegated("click", div_6, (e) => e.stopPropagation());
-		bind_value(input_1, () => get(groupName), ($$value) => set(groupName, $$value));
 		delegated("click", button_6, saveGroup);
 		delegated("click", button_7, () => set(showGroupForm, false));
 		append($$anchor, div_5);
@@ -6494,6 +6520,8 @@ function EntryForm($$anchor, $$props) {
 		var div_5 = sibling(node_2, 2);
 		var input = sibling(child(div_5), 2);
 		remove_input_defaults(input);
+		effect(() => bind_value(input, () => get(title), ($$value) => set(title, $$value)));
+		action(input, ($$node, $$action_arg) => autofocus?.($$node, $$action_arg), () => !get(isEdit));
 		reset(div_5);
 		var div_6 = sibling(div_5, 2);
 		var input_1 = sibling(child(div_6), 2);
@@ -6551,7 +6579,6 @@ function EntryForm($$anchor, $$props) {
 			e.preventDefault();
 			handleSubmit();
 		});
-		bind_value(input, () => get(title), ($$value) => set(title, $$value));
 		bind_value(input_1, () => get(username), ($$value) => set(username, $$value));
 		bind_value(input_2, () => get(password), ($$value) => set(password, $$value));
 		delegated("click", button, () => set(passwordVisible, !get(passwordVisible)));

@@ -2,6 +2,7 @@
   import { getGroups, addGroup, updateGroup, deleteGroup, getEntryCountsByGroup } from '../lib/storage/db.js'
   import { createGroup, validateGroup } from '../lib/models/schema.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
+  import { autofocus } from '../lib/autofocus.js'
 
   let groups = $state([])
   let entryCounts = $state(new Map())
@@ -142,7 +143,7 @@
 
         <div class="form-group">
           <label for="group-name">Group Name</label>
-          <input id="group-name" type="text" bind:value={groupName} placeholder="e.g. Work, Personal" />
+          <input id="group-name" type="text" bind:value={groupName} placeholder="e.g. Work, Personal" use:autofocus={!editingGroupId} />
         </div>
 
         <div class="form-group">

@@ -3,6 +3,7 @@
   import { deriveKey, createTestPayload, verifyPassword } from '../lib/crypto/crypto.js'
   import { saveVaultMeta, loadVaultMeta, isVaultInitialized } from '../lib/storage/db.js'
   import { startAutoLock } from '../lib/stores/security.svelte.js'
+  import { autofocus } from '../lib/autofocus.js'
 
   let masterPassword = $state('')
   let confirmPassword = $state('')
@@ -95,7 +96,7 @@
           bind:value={masterPassword}
           placeholder="Enter master password"
           autocomplete="current-password"
-          autofocus
+          use:autofocus
           disabled={loading}
         />
       </div>
