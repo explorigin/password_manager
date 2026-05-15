@@ -58,7 +58,7 @@
 
   <!-- Sidebar -->
   <aside class="sidebar {sidebarOpen ? 'open' : ''}">
-    <Sidebar on:back={handleBack} on:goList={goList} />
+    <Sidebar />
   </aside>
 
   <!-- Main content -->

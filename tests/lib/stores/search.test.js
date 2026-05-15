@@ -18,12 +18,12 @@ describe('SearchStore', () => {
 
   describe('query', () => {
     it('should update query', () => {
-      search.query = 'test'
+      search.setSearchQuery('test')
       expect(search.query).toBe('test')
     })
 
     it('should handle unicode query', () => {
-      search.query = 'тест'
+      search.setSearchQuery('тест')
       expect(search.query).toBe('тест')
     })
   })
@@ -48,7 +48,7 @@ describe('SearchStore', () => {
 
   describe('clear()', () => {
     it('should reset query to empty string', () => {
-      search.query = 'some search'
+      search.setSearchQuery('some search')
       search.clear()
       expect(search.query).toBe('')
     })
@@ -60,7 +60,7 @@ describe('SearchStore', () => {
     })
 
     it('should reset both fields simultaneously', () => {
-      search.query = 'some search'
+      search.setSearchQuery('some search')
       search.activeGroupId = 'group-123'
       search.clear()
       expect(search.query).toBe('')

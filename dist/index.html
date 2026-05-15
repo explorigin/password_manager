@@ -5763,6 +5763,7 @@ function LockScreen($$anchor, $$props) {
 }
 //#endregion
 //#region src/lib/stores/search.svelte.js
+var DEBOUNCE_MS = 300;
 var SearchStore = class {
 	#query = /* @__PURE__ */ state("");
 	get query() {
@@ -5770,6 +5771,13 @@ var SearchStore = class {
 	}
 	set query(value) {
 		set(this.#query, value, true);
+	}
+	#debouncedQuery = /* @__PURE__ */ state("");
+	get debouncedQuery() {
+		return get(this.#debouncedQuery);
+	}
+	set debouncedQuery(value) {
+		set(this.#debouncedQuery, value, true);
 	}
 	#activeGroupId = /* @__PURE__ */ state("all");
 	get activeGroupId() {
@@ -5785,8 +5793,21 @@ var SearchStore = class {
 	set refreshTrigger(value) {
 		set(this.#refreshTrigger, value, true);
 	}
+	#debounceTimer = null;
+	setSearchQuery(value) {
+		this.query = value;
+		if (this.#debounceTimer) clearTimeout(this.#debounceTimer);
+		if (value === "") {
+			this.debouncedQuery = "";
+			this.#debounceTimer = null;
+		} else this.#debounceTimer = setTimeout(() => {
+			this.debouncedQuery = value;
+			this.#debounceTimer = null;
+		}, DEBOUNCE_MS);
+	}
 	clear() {
 		this.query = "";
+		this.debouncedQuery = "";
 		this.activeGroupId = "all";
 	}
 	/** Force subscribed components to re-fetch data. */
@@ -6007,13 +6028,13 @@ function Sidebar($$anchor, $$props) {
 		set_value(input, search.query);
 		set_class(button, 1, `group-item ${search.activeGroupId === "all" ? "active" : ""}`, "svelte-181dlmc");
 	});
-	event("Input", input, (e) => search.query = e.target.value);
+	delegated("input", input, (e) => search.setSearchQuery(e.target.value));
 	delegated("click", button, () => search.activeGroupId = "all");
 	delegated("click", button_4, () => openGroupForm(null));
 	append($$anchor, div);
 	pop();
 }
-delegate(["click"]);
+delegate(["input", "click"]);
 //#endregion
 //#region src/components/EntryList.svelte
 var root_1$6 = /* @__PURE__ */ from_html(`<div class="loading svelte-13s7gu4">Loading entries...</div>`);
@@ -6034,7 +6055,7 @@ function EntryList($$anchor, $$props) {
 		set(loading, true);
 		set(error, "");
 		try {
-			const query = search.query.trim();
+			const query = search.debouncedQuery.trim();
 			const groupId = search.activeGroupId;
 			if (query) set(entries, await searchEntries(query, groupId !== "all" ? { groupId } : {}), true);
 			else if (groupId !== "all") set(entries, await getEntries({ groupId }), true);
@@ -6046,7 +6067,7 @@ function EntryList($$anchor, $$props) {
 		set(loading, false);
 	}
 	user_effect(() => {
-		search.query;
+		search.debouncedQuery;
 		search.activeGroupId;
 		search.refreshTrigger;
 		loadEntries();
@@ -6883,10 +6904,7 @@ function MainLayout($$anchor, $$props) {
 		if (get(sidebarOpen)) $$render(consequent);
 	});
 	var aside = sibling(node, 2);
-	Sidebar(child(aside), { $$events: {
-		back: handleBack,
-		goList
-	} });
+	Sidebar(child(aside), {});
 	reset(aside);
 	var main = sibling(aside, 2);
 	var div_2 = child(main);

@@ -31,7 +31,7 @@ src/
 
 ## Key Design Decisions
 
-- **Svelte 5 runes** — Use `$state`, `$derived`, `$effect`. Props-based event passing (no Svelte events).
+- **Svelte 5 runes** — Use `$state`, `$derived`, `$effect`. Props-based event passing (no Svelte events). Event handler attributes are all lower-case (e.g. oninput)
 - **No external crypto libraries** — Uses the browser's native Web Crypto API exclusively.
 - **Key never persisted** — Encryption key lives only in `$state` memory; cleared on lock, tab switch, or page close.
 - **Single-file build** — `vite-plugin-singlefile` inlines all JS/CSS; post-build script inlines favicon.

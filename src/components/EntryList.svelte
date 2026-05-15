@@ -13,7 +13,7 @@
     loading = true
     error = ''
     try {
-      const query = searchStore.query.trim()
+      const query = searchStore.debouncedQuery.trim()
       const groupId = searchStore.activeGroupId
 
       if (query) {
@@ -35,9 +35,9 @@
     loading = false
   }
 
-  // Reload when search query, active group filter, or refresh trigger changes
+  // Reload when debounced search query, active group filter, or refresh trigger changes
   $effect(() => {
-    searchStore.query
+    searchStore.debouncedQuery
     searchStore.activeGroupId
     searchStore.refreshTrigger
     loadEntries()

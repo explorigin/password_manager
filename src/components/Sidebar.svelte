@@ -96,7 +96,7 @@
       type="text"
       placeholder="Search entries..."
       value={searchStore.query}
-      onInput={(e) => searchStore.query = e.target.value}
+      oninput={(e) => searchStore.setSearchQuery(e.target.value)}
     />
   </div>
 
