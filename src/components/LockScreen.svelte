@@ -95,6 +95,7 @@
           bind:value={masterPassword}
           placeholder="Enter master password"
           autocomplete="current-password"
+          autofocus
           disabled={loading}
         />
       </div>
