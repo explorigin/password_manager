@@ -118,7 +118,7 @@
       </div>
 
       <div class="form-group">
-        <label for="username">Username / Email *</label>
+        <label for="username">Username / Email</label>
         <input id="username" type="text" bind:value={username} placeholder="username or email" />
       </div>
 

@@ -87,7 +87,7 @@
               <span class="entry-title">{entry.title}</span>
             </td>
             <td>
-              <span class="entry-username">{entry.username}</span>
+              <span class="entry-username">{entry.username || '—'}</span>
             </td>
             <td>
               <span class="entry-url truncate">{entry.url || '—'}</span>

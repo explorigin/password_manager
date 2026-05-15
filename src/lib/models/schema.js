@@ -21,7 +21,7 @@ export function generateId() {
  * @typedef {Object} CredentialEntry
  * @property {string} id - Unique identifier
  * @property {string} title - Display name (e.g. "GitHub", "Gmail")
- * @property {string} username - Login username or email
+ * @property {string} [username] - Login username or email (optional)
  * @property {string} encryptedPassword - AES-GCM encrypted password blob (JSON string)
  * @property {string} [url] - Website URL
  * @property {string} [notes] - Free-form notes
@@ -36,7 +36,7 @@ export function generateId() {
  *
  * @param {Object} data
  * @param {string} data.title
- * @param {string} data.username
+ * @param {string} [data.username]
  * @param {string} data.encryptedPassword - Must already be encrypted
  * @param {string} [data.url]
  * @param {string} [data.notes]
@@ -49,7 +49,7 @@ export function createEntry(data) {
   return {
     id: generateId(),
     title: data.title.trim(),
-    username: data.username.trim(),
+    username: data.username?.trim() || '',
     encryptedPassword: data.encryptedPassword,
     url: data.url?.trim() || '',
     notes: data.notes?.trim() || '',
@@ -71,7 +71,7 @@ export function updateEntry(existing, data) {
   return {
     ...existing,
     title: data.title !== undefined ? data.title.trim() : existing.title,
-    username: data.username !== undefined ? data.username.trim() : existing.username,
+    username: data.username !== undefined ? (data.username?.trim() || '') : existing.username,
     encryptedPassword: data.encryptedPassword !== undefined ? data.encryptedPassword : existing.encryptedPassword,
     url: data.url !== undefined ? data.url.trim() : existing.url,
     notes: data.notes !== undefined ? data.notes.trim() : existing.notes,
@@ -119,7 +119,7 @@ export function createGroup(name, color) {
 export function validateEntry(data) {
   const errors = []
   if (!data.title || !data.title.trim()) errors.push('Title is required')
-  if (!data.username || !data.username.trim()) errors.push('Username is required')
+
   if (!data.encryptedPassword) errors.push('Password is required')
   return { valid: errors.length === 0, errors }
 }

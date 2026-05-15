@@ -100,13 +100,15 @@
       </div>
 
       <div class="detail-fields">
-        <div class="detail-field">
-          <span class="field-label">Username</span>
-          <div class="field-value">
-            <span>{entry.username}</span>
-            <button class="btn btn-ghost btn-sm copy-btn" onclick={() => copyToClipboard(entry.username, 'Username')} title="Copy username">📋</button>
+        {#if entry.username}
+          <div class="detail-field">
+            <span class="field-label">Username</span>
+            <div class="field-value">
+              <span>{entry.username}</span>
+              <button class="btn btn-ghost btn-sm copy-btn" onclick={() => copyToClipboard(entry.username, 'Username')} title="Copy username">📋</button>
+            </div>
           </div>
-        </div>
+        {/if}
 
         <div class="detail-field">
           <span class="field-label">Password</span>
