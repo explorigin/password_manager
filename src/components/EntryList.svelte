@@ -79,6 +79,7 @@
           <th>Title</th>
           <th>Username</th>
           <th>URL</th>
+          <th>Notes</th>
         </tr>
       </thead>
       <tbody>
@@ -99,6 +100,9 @@
             </td>
             <td>
               <span class="entry-url truncate">{entry.url || '—'}</span>
+            </td>
+            <td>
+              <span class="entry-notes truncate">{entry.notes || '—'}</span>
             </td>
           </tr>
         {/each}
@@ -207,6 +211,18 @@
   .entry-url {
     color: var(--color-text-muted);
     max-width: 200px;
+  }
+
+  .entry-notes {
+    color: var(--color-text-muted);
+    max-width: 200px;
+  }
+
+  @media (max-width: 768px) {
+    .entries-table th:nth-child(4),
+    .entry-row td:nth-child(4) {
+      display: none;
+    }
   }
 
   @media (max-width: 600px) {
