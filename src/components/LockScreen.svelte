@@ -1,7 +1,7 @@
 <script>
   import { app } from '../lib/stores/app.svelte.js'
   import { deriveKey, createTestPayload, verifyPassword } from '../lib/crypto/crypto.js'
-  import { saveVaultMeta, loadVaultMeta, isVaultInitialized } from '../lib/storage/db.js'
+  import { saveVaultMeta, loadVaultMeta, isVaultInitialized, ensureTrashGroup } from '../lib/storage/db.js'
   import { startAutoLock } from '../lib/stores/security.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
 
@@ -41,6 +41,7 @@
         app.encryptionKey = key
 
         await saveVaultMeta(salt, testEncrypted, testPlaintext)
+        await ensureTrashGroup()
         app.isUnlocked = true
         startAutoLock()
       } else {

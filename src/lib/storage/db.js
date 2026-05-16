@@ -13,6 +13,10 @@
 
 import { openDB } from 'idb'
 import { deriveKey, decrypt, encrypt } from '../crypto/crypto.js'
+import { TRASH_GROUP_ID, createTrashGroup, isTrashGroup } from '../models/schema.js'
+
+// Re-export for convenience
+export { TRASH_GROUP_ID }
 
 const DB_NAME = 'password-vault'
 const DB_VERSION = 1
@@ -147,8 +151,24 @@ export async function updateGroup(group) {
  * @returns {Promise<void>}
  */
 export async function deleteGroup(groupId) {
+  // Prevent deleting the Trash group
+  if (isTrashGroup(groupId)) {
+    throw new Error('Cannot delete the Trash group')
+  }
   const db = await getDb()
   await db.delete('groups', groupId)
+}
+
+/**
+ * Ensure the Trash group exists in the database.
+ * @returns {Promise<void>}
+ */
+export async function ensureTrashGroup() {
+  const db = await getDb()
+  const existing = await db.get('groups', TRASH_GROUP_ID)
+  if (!existing) {
+    await db.put('groups', createTrashGroup())
+  }
 }
 
 /**
@@ -160,6 +180,56 @@ export async function getGroups() {
   const tx = db.transaction('groups', 'readonly')
   const all = await tx.store.getAll()
   return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+}
+
+// ========================
+//  Trash operations
+// ========================
+
+/**
+ * Move an entry to the Trash group.
+ * @param {string} entryId
+ * @returns {Promise<void>}
+ */
+export async function moveToTrash(entryId) {
+  await ensureTrashGroup()
+  const db = await getDb()
+  const entry = await db.get('entries', entryId)
+  if (!entry) throw new Error('Entry not found')
+  entry.groupId = TRASH_GROUP_ID
+  entry.updatedAt = new Date().toISOString()
+  await db.put('entries', entry)
+}
+
+/**
+ * Permanently delete all entries in the Trash group.
+ * @returns {Promise<number>} Number of entries deleted
+ */
+export async function emptyTrash() {
+  const db = await getDb()
+  const index = db.transaction('entries').store.index('groupId')
+  const trashed = await index.getAll(TRASH_GROUP_ID)
+  const tx = db.transaction('entries', 'readwrite')
+  for (const entry of trashed) {
+    await tx.store.delete(entry.id)
+  }
+  await tx.done
+  return trashed.length
+}
+
+/**
+ * Restore a trashed entry to its original group (or ungrouped if unknown).
+ * @param {string} entryId
+ * @param {string} [restoreGroupId] - Group to restore to (default: empty/ungrouped)
+ * @returns {Promise<void>}
+ */
+export async function restoreEntry(entryId, restoreGroupId = '') {
+  const db = await getDb()
+  const entry = await db.get('entries', entryId)
+  if (!entry) throw new Error('Entry not found')
+  entry.groupId = restoreGroupId
+  entry.updatedAt = new Date().toISOString()
+  await db.put('entries', entry)
 }
 
 /**

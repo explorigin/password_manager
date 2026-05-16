@@ -1,7 +1,7 @@
 <script>
   import { addEntry, updateEntry, getEntryById, getGroups } from '../lib/storage/db.js'
   import { encrypt, decrypt } from '../lib/crypto/crypto.js'
-  import { createEntry, updateEntry as updateEntryModel, validateEntry } from '../lib/models/schema.js'
+  import { createEntry, updateEntry as updateEntryModel, validateEntry, isTrashGroup } from '../lib/models/schema.js'
   import { generatePassword } from '../lib/crypto/crypto.js'
   import { app } from '../lib/stores/app.svelte.js'
   import PasswordGenerator from './PasswordGenerator.svelte'
@@ -151,7 +151,9 @@ import { autofocus } from '../lib/autofocus.js'
         <select id="group" bind:value={groupId}>
           <option value="">No group</option>
           {#each groups as group}
-            <option value={group.id}>{group.name}</option>
+            {#if !isTrashGroup(group.id)}
+              <option value={group.id}>{group.name}</option>
+            {/if}
           {/each}
         </select>
       </div>

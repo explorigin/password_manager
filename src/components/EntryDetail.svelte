@@ -1,7 +1,8 @@
 <script>
-  import { getEntryById, deleteEntry } from '../lib/storage/db.js'
+  import { getEntryById, moveToTrash, emptyTrash } from '../lib/storage/db.js'
   import { decrypt } from '../lib/crypto/crypto.js'
   import { app } from '../lib/stores/app.svelte.js'
+  import { isTrashGroup } from '../lib/models/schema.js'
 
   let { entryId, onEdit, onBack } = $props()
 
@@ -11,8 +12,10 @@
   let loading = $state(true)
   let error = $state('')
   let showDeleteConfirm = $state(false)
+  let showPermanentDeleteConfirm = $state(false)
   let deleting = $state(false)
   let toast = $state('')
+  const isInTrash = $derived(entry && isTrashGroup(entry.groupId))
   let toastTimer = null
 
   async function loadEntry() {
@@ -64,16 +67,30 @@
     }
   }
 
-  async function handleDelete() {
+  async function handleMoveToTrash() {
     deleting = true
     try {
-      await deleteEntry(entryId)
+      await moveToTrash(entryId)
       onBack()
     } catch (e) {
-      error = 'Failed to delete: ' + e.message
+      error = 'Failed to move to trash: ' + e.message
     }
     deleting = false
     showDeleteConfirm = false
+  }
+
+  async function handlePermanentDelete() {
+    // Move to trash first (if not already), then empty trash
+    deleting = true
+    try {
+      await moveToTrash(entryId)
+      await emptyTrash()
+      onBack()
+    } catch (e) {
+      error = 'Failed to permanently delete: ' + e.message
+    }
+    deleting = false
+    showPermanentDeleteConfirm = false
   }
 </script>
 
@@ -94,8 +111,13 @@
       <div class="detail-header">
         <h2>{entry.title}</h2>
         <div class="header-actions">
-          <button class="btn btn-ghost btn-sm" onclick={() => onEdit(entry.id)}>✏️ Edit</button>
-          <button class="btn btn-danger btn-sm" onclick={() => showDeleteConfirm = true}>🗑 Delete</button>
+          {#if isInTrash}
+            <button class="btn btn-primary btn-sm" onclick={() => onEdit(entry.id)}>↩️ Restore</button>
+            <button class="btn btn-danger btn-sm" onclick={() => showPermanentDeleteConfirm = true}>🗑 Delete Forever</button>
+          {:else}
+            <button class="btn btn-ghost btn-sm" onclick={() => onEdit(entry.id)}>✏️ Edit</button>
+            <button class="btn btn-danger btn-sm" onclick={() => showDeleteConfirm = true}>🗑 Move to Trash</button>
+          {/if}
         </div>
       </div>
 
@@ -145,18 +167,35 @@
       </div>
     </div>
 
-    <!-- Delete confirmation modal -->
+    <!-- Move to Trash confirmation modal -->
     {#if showDeleteConfirm}
       <div class="modal-overlay" role="presentation" onclick={() => showDeleteConfirm = false}>
         <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-        <div class="modal" role="dialog" aria-modal="true" aria-label="Delete confirmation" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-          <h3>Delete Entry</h3>
-          <p>Are you sure you want to delete "<strong>{entry.title}</strong>"? This cannot be undone.</p>
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Move to trash confirmation" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+          <h3>Move to Trash</h3>
+          <p>Move "<strong>{entry.title}</strong>" to the trash? You can restore it later.</p>
           <div class="modal-actions">
-            <button class="btn btn-danger" onclick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting...' : 'Yes, delete'}
+            <button class="btn btn-danger" onclick={handleMoveToTrash} disabled={deleting}>
+              {deleting ? 'Moving...' : 'Move to Trash'}
             </button>
             <button class="btn btn-ghost" onclick={() => showDeleteConfirm = false}>Cancel</button>
+          </div>
+        </div>
+      </div>
+    {/if}
+
+    <!-- Permanent delete confirmation modal -->
+    {#if showPermanentDeleteConfirm}
+      <div class="modal-overlay" role="presentation" onclick={() => showPermanentDeleteConfirm = false}>
+        <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Permanent delete confirmation" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+          <h3>Delete Forever</h3>
+          <p>Permanently delete "<strong>{entry.title}</strong>"? This cannot be undone.</p>
+          <div class="modal-actions">
+            <button class="btn btn-danger" onclick={handlePermanentDelete} disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete Forever'}
+            </button>
+            <button class="btn btn-ghost" onclick={() => showPermanentDeleteConfirm = false}>Cancel</button>
           </div>
         </div>
       </div>

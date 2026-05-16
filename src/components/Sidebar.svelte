@@ -1,11 +1,10 @@
 <script>
-  import { getGroups, addGroup, updateGroup, deleteGroup, getEntryCountsByGroup, moveEntryToGroup } from '../lib/storage/db.js'
-  import { createGroup, validateGroup } from '../lib/models/schema.js'
+  import { getGroups, addGroup, updateGroup, deleteGroup, moveEntryToGroup, ensureTrashGroup } from '../lib/storage/db.js'
+  import { createGroup, validateGroup, isTrashGroup, TRASH_GROUP_NAME, TRASH_GROUP_COLOR } from '../lib/models/schema.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
 
   let groups = $state([])
-  let entryCounts = $state(new Map())
 
   // Group management state
   let showGroupForm = $state(false)
@@ -33,7 +32,7 @@
   }
 
   function canDrop(groupId) {
-    return groupId !== searchStore.activeGroupId
+    return groupId !== searchStore.activeGroupId && !isTrashGroup(groupId)
   }
 
   const GROUP_COLORS = [
@@ -43,9 +42,8 @@
   ]
 
   async function loadData() {
-    const [g, counts] = await Promise.all([getGroups(), getEntryCountsByGroup()])
-    groups = g
-    entryCounts = counts
+    await ensureTrashGroup()
+    groups = await getGroups()
   }
 
   // Initial load + refresh after import/export
@@ -130,25 +128,38 @@
     </button>
 
     {#each groups as group}
-      <div class="group-row">
-        <button
-          class="group-item {searchStore.activeGroupId === group.id ? 'active' : ''} {dragOverGroupId === group.id ? 'drag-over' : ''} {droppedGroupId === group.id ? 'dropped' : ''}"
-          onclick={() => searchStore.activeGroupId = group.id}
-          ondragover={(e) => { if (canDrop(group.id)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; dragOverGroupId = group.id; } }}
-          ondragleave={() => { if (dragOverGroupId === group.id) dragOverGroupId = null; }}
-          ondrop={(e) => { e.preventDefault(); dragOverGroupId = null; if (canDrop(group.id)) { const entryId = e.dataTransfer.getData('text/plain'); if (entryId) handleDrop(group.id, entryId); } }}
-        >
-          <span class="group-color" style="background-color: {group.color || '#6c63ff'}"></span>
-          <span class="group-name">{group.name}</span>
-          <span class="drop-icon">📥</span>
-        </button>
-        <div class="group-actions">
-          <button class="group-action-btn" onclick={() => openGroupForm(group)} title="Edit group">✏️</button>
-          <button class="group-action-btn" onclick={() => showDeleteGroupConfirm = group.id} title="Delete group">🗑</button>
+      {#if !isTrashGroup(group.id)}
+        <div class="group-row">
+          <button
+            class="group-item {searchStore.activeGroupId === group.id ? 'active' : ''} {dragOverGroupId === group.id ? 'drag-over' : ''} {droppedGroupId === group.id ? 'dropped' : ''}"
+            onclick={() => searchStore.activeGroupId = group.id}
+            ondragover={(e) => { if (canDrop(group.id)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; dragOverGroupId = group.id; } }}
+            ondragleave={() => { if (dragOverGroupId === group.id) dragOverGroupId = null; }}
+            ondrop={(e) => { e.preventDefault(); dragOverGroupId = null; if (canDrop(group.id)) { const entryId = e.dataTransfer.getData('text/plain'); if (entryId) handleDrop(group.id, entryId); } }}
+          >
+            <span class="group-color" style="background-color: {group.color || '#6c63ff'}"></span>
+            <span class="group-name">{group.name}</span>
+            <span class="drop-icon">📥</span>
+          </button>
+          <div class="group-actions">
+            <button class="group-action-btn" onclick={() => openGroupForm(group)} title="Edit group">✏️</button>
+            <button class="group-action-btn" onclick={() => showDeleteGroupConfirm = group.id} title="Delete group">🗑</button>
+          </div>
         </div>
-      </div>
+      {/if}
     {/each}
   </nav>
+
+  <!-- Trash pinned to bottom -->
+  <div class="trash-section">
+    <button
+      class="group-item {searchStore.activeGroupId === 'trash' ? 'active' : ''}"
+      onclick={() => searchStore.activeGroupId = 'trash'}
+    >
+      <span class="group-color" style="background-color: {TRASH_GROUP_COLOR}"></span>
+      <span class="group-name">{TRASH_GROUP_NAME}</span>
+    </button>
+  </div>
 
   <div class="sidebar-footer">
     <button class="btn btn-ghost btn-sm w-full" onclick={() => openGroupForm(null)}>+ New Group</button>
@@ -331,6 +342,11 @@
 
   .group-row:hover .group-actions {
     opacity: 1;
+  }
+
+  .trash-section {
+    padding: 8px;
+    border-top: 1px solid var(--color-border);
   }
 
   .group-action-btn {

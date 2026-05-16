@@ -1,5 +1,8 @@
 <script>
   import { app } from '../lib/stores/app.svelte.js'
+  import { search as searchStore } from '../lib/stores/search.svelte.js'
+  import { TRASH_GROUP_NAME } from '../lib/models/schema.js'
+  import { emptyTrash } from '../lib/storage/db.js'
   import Sidebar from './Sidebar.svelte'
   import EntryList from './EntryList.svelte'
   import EntryDetail from './EntryDetail.svelte'
@@ -9,6 +12,10 @@
   let sidebarOpen = $state(false)
   let viewMode = $state('list') // 'list' | 'detail' | 'form'
   let selectedEntryId = $state(null)
+  let showEmptyTrashConfirm = $state(false)
+  let emptyingTrash = $state(false)
+
+  const isTrashView = $derived(searchStore.activeGroupId === 'trash')
 
   function goList() {
     viewMode = 'list'
@@ -34,6 +41,18 @@
     } else {
       goList()
     }
+  }
+
+  async function handleEmptyTrash() {
+    emptyingTrash = true
+    try {
+      await emptyTrash()
+      searchStore.activeGroupId = 'all'
+      showEmptyTrashConfirm = false
+    } catch (e) {
+      console.error('Failed to empty trash:', e)
+    }
+    emptyingTrash = false
   }
 
   function handleLock() {
@@ -70,7 +89,7 @@
       {/if}
       <div class="top-bar-title">
         {#if viewMode === 'list'}
-          <h1>All Entries</h1>
+          <h1>{searchStore.activeGroupId === 'trash' ? TRASH_GROUP_NAME : 'All Entries'}</h1>
         {:else if viewMode === 'detail'}
           <h1>Entry Details</h1>
         {:else if viewMode === 'form'}
@@ -78,7 +97,12 @@
         {/if}
       </div>
       <div class="top-bar-actions">
-        {#if viewMode === 'list'}
+        {#if viewMode === 'list' && isTrashView}
+          <button class="btn btn-danger btn-sm" onclick={() => showEmptyTrashConfirm = true} disabled={emptyingTrash}>
+            {emptyingTrash ? 'Emptying...' : '🗑 Empty Trash'}
+          </button>
+        {/if}
+        {#if viewMode === 'list' && !isTrashView}
           <button class="btn btn-primary btn-sm" onclick={() => goForm(null)}>+ New Entry</button>
         {/if}
         <ImportExport />
@@ -105,6 +129,23 @@
       {/if}
     </div>
   </main>
+
+  <!-- Empty trash confirmation -->
+  {#if showEmptyTrashConfirm}
+    <div class="modal-overlay" role="presentation" onclick={() => showEmptyTrashConfirm = false}>
+      <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Empty trash confirmation" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+        <h3>Empty Trash</h3>
+        <p>Permanently delete all entries from the trash? This cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="btn btn-danger" onclick={handleEmptyTrash} disabled={emptyingTrash}>
+            {emptyingTrash ? 'Emptying...' : 'Yes, empty trash'}
+          </button>
+          <button class="btn btn-ghost" onclick={() => showEmptyTrashConfirm = false}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -202,6 +243,43 @@
     margin: 0;
     width: 100%;
     height: 100%;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 1rem;
+  }
+
+  .modal {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .modal h3 {
+    margin-bottom: 16px;
+  }
+
+  .modal p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
   }
 
   /* Responsive */

@@ -3,12 +3,14 @@
  * Shared between Sidebar and EntryList for coordinated filtering.
  */
 
+import { TRASH_GROUP_ID } from '../models/schema.js'
+
 const DEBOUNCE_MS = 300
 
 export class SearchStore {
   query = $state('') // raw input value — bound to the search input
   debouncedQuery = $state('') // debounced value — used for actual search
-  activeGroupId = $state('all') // 'all' or a group id
+  activeGroupId = $state('all') // 'all', 'trash', or a group id
   refreshTrigger = $state(0) // incremented to force a re-fetch
   #debounceTimer = null
 

@@ -1,5 +1,5 @@
 <script>
-  import { getEntries, searchEntries } from '../lib/storage/db.js'
+  import { getEntries, searchEntries, restoreEntry, TRASH_GROUP_ID } from '../lib/storage/db.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
 
   let entries = $state([])
@@ -10,6 +10,8 @@
 
   let { onSelect, onAdd } = $props()
 
+  const isTrashView = $derived(searchStore.activeGroupId === 'trash')
+
   async function loadEntries() {
     loading = true
     error = ''
@@ -17,16 +19,19 @@
       const query = searchStore.debouncedQuery.trim()
       const groupId = searchStore.activeGroupId
 
+      // Resolve 'trash' alias to the real Trash group ID for DB queries
+      const resolvedGroupId = groupId === 'trash' ? TRASH_GROUP_ID : groupId
+
       if (query) {
         // Search with optional group filter
-        const options = groupId !== 'all' ? { groupId } : {}
+        const options = resolvedGroupId !== 'all' ? { groupId: resolvedGroupId } : {}
         entries = await searchEntries(query, options)
-      } else if (groupId !== 'all') {
+      } else if (resolvedGroupId !== 'all') {
         // Filter by group only
-        entries = await getEntries({ groupId })
+        entries = await getEntries({ groupId: resolvedGroupId })
       } else {
-        // Show all
-        entries = await getEntries()
+        // Show all (excluding trashed entries)
+        entries = (await getEntries()).filter(e => e.groupId !== TRASH_GROUP_ID)
       }
 
       resultCount = entries.length
@@ -34,6 +39,15 @@
       error = 'Failed to load entries: ' + e.message
     }
     loading = false
+  }
+
+  async function handleRestore(entryId) {
+    try {
+      await restoreEntry(entryId)
+      searchStore.refresh()
+    } catch (e) {
+      error = 'Failed to restore: ' + e.message
+    }
   }
 
   // Reload when debounced search query, active group filter, or refresh trigger changes
@@ -52,14 +66,14 @@
     <div class="error-banner">{error}</div>
   {:else if entries.length === 0}
     <div class="empty-state">
-      <p class="empty-icon">{searchStore.query ? '🔍' : '🔑'}</p>
-      <p class="empty-text">{searchStore.query ? 'No results found' : 'No entries yet'}</p>
+      <p class="empty-icon">{searchStore.query ? '🔍' : (isTrashView ? '🗑' : '🔑')}</p>
+      <p class="empty-text">{searchStore.query ? 'No results found' : (isTrashView ? 'Trash is empty' : 'No entries yet')}</p>
       <p class="empty-hint">
         {searchStore.query
           ? 'Try a different search term'
-          : 'Add your first login credential to get started'}
+          : (isTrashView ? 'Deleted entries will appear here' : 'Add your first login credential to get started')}
       </p>
-      {#if !searchStore.query}
+      {#if !searchStore.query && !isTrashView}
         <button class="btn btn-primary mt-3" onclick={onAdd}>+ New Entry</button>
       {/if}
     </div>
@@ -80,19 +94,24 @@
           <th>Username</th>
           <th>URL</th>
           <th>Notes</th>
+          {#if isTrashView}
+            <th style="width: 60px"></th>
+          {/if}
         </tr>
       </thead>
       <tbody>
         {#each entries as entry (entry.id)}
           <tr
-            draggable={true}
+            draggable={!isTrashView}
             onclick={() => onSelect(entry.id)}
-            ondragstart={(e) => { dragging = true; e.dataTransfer.setData('text/plain', entry.id); e.dataTransfer.effectAllowed = 'move'; }}
+            ondragstart={(e) => { if (!isTrashView) { dragging = true; e.dataTransfer.setData('text/plain', entry.id); e.dataTransfer.effectAllowed = 'move'; } }}
             ondragend={() => { dragging = false; }}
             class="entry-row {dragging ? 'dragging' : ''}"
           >
             <td>
-              <span class="drag-handle" aria-hidden="true">⠿</span>
+              {#if !isTrashView}
+                <span class="drag-handle" aria-hidden="true">⠿</span>
+              {/if}
               <span class="entry-title">{entry.title}</span>
             </td>
             <td>
@@ -104,6 +123,11 @@
             <td>
               <span class="entry-notes truncate">{entry.notes || '—'}</span>
             </td>
+            {#if isTrashView}
+              <td>
+                <button class="btn btn-ghost btn-sm restore-btn" onclick={(e) => { e.stopPropagation(); handleRestore(entry.id); }} title="Restore entry">↩️</button>
+              </td>
+            {/if}
           </tr>
         {/each}
       </tbody>
@@ -198,6 +222,11 @@
 
   .entry-row:hover .drag-handle {
     opacity: 0.7;
+  }
+
+  .restore-btn {
+    font-size: 0.85rem;
+    padding: 4px 6px;
   }
 
   .entry-title {

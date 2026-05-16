@@ -6,6 +6,14 @@
  */
 
 /**
+ * Well-known ID for the permanent Trash group.
+ * This is a fixed constant so it survives re-creates.
+ */
+export const TRASH_GROUP_ID = '__trash__'
+export const TRASH_GROUP_NAME = 'Trash'
+export const TRASH_GROUP_COLOR = '#e5484d'
+
+/**
  * Generate a unique ID (timestamp-based, sortable).
  * @returns {string}
  */
@@ -135,4 +143,26 @@ export function validateGroup(name) {
   if (!name || !name.trim()) errors.push('Group name is required')
   else if (name.trim().length > 50) errors.push('Group name must be 50 characters or less')
   return { valid: errors.length === 0, errors }
+}
+
+/**
+ * Create the permanent Trash group.
+ * @returns {Group}
+ */
+export function createTrashGroup() {
+  return {
+    id: TRASH_GROUP_ID,
+    name: TRASH_GROUP_NAME,
+    color: TRASH_GROUP_COLOR,
+    createdAt: new Date().toISOString(),
+  }
+}
+
+/**
+ * Check if a group ID refers to the Trash group.
+ * @param {string} groupId
+ * @returns {boolean}
+ */
+export function isTrashGroup(groupId) {
+  return groupId === TRASH_GROUP_ID
 }
