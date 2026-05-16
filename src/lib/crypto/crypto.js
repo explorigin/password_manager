@@ -1,10 +1,10 @@
 /**
- * Crypto module — Web Crypto API wrapper.
+ * Crypto module - Web Crypto API wrapper.
  *
  * Uses PBKDF2 for key derivation and AES-GCM for symmetric encryption.
  * All operations are async and use the browser's native Web Crypto API.
  *
- * The derived encryption key is kept in memory only — never written to disk.
+ * The derived encryption key is kept in memory only - never written to disk.
  */
 
 import { generateId } from '../models/schema.js'
@@ -48,7 +48,7 @@ export async function deriveKey(masterPassword, salt) {
     },
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
-    false, // not extractable — stays in memory
+    false, // not extractable - stays in memory
     ['encrypt', 'decrypt']
   )
 }
@@ -186,12 +186,13 @@ export function generatePassword({
   }
 
   if (!charset) {
-    throw new Error('Password charset is empty — enable at least one character type')
+    throw new Error('Password charset is empty - enable at least one character type')
   }
 
   const charsetLength = charset.length
   const maxValid = 256 - (256 % charsetLength)
   const randomBytes = new Uint8Array(length * 2)
+  crypto.getRandomValues(randomBytes)
   let password = ''
   let byteIdx = 0
 

@@ -5007,12 +5007,12 @@ function isTrashGroup(groupId) {
 //#endregion
 //#region src/lib/crypto/crypto.js
 /**
-* Crypto module — Web Crypto API wrapper.
+* Crypto module - Web Crypto API wrapper.
 *
 * Uses PBKDF2 for key derivation and AES-GCM for symmetric encryption.
 * All operations are async and use the browser's native Web Crypto API.
 *
-* The derived encryption key is kept in memory only — never written to disk.
+* The derived encryption key is kept in memory only - never written to disk.
 */
 var PBKDF2_ITERATIONS = 6e5;
 var SALT_LENGTH = 16;
@@ -5146,10 +5146,11 @@ function generatePassword({ length = 16, uppercase = true, lowercase = true, dig
 		const excludeSet = new Set(exclude.split(""));
 		charset = charset.split("").filter((c) => !excludeSet.has(c)).join("");
 	}
-	if (!charset) throw new Error("Password charset is empty — enable at least one character type");
+	if (!charset) throw new Error("Password charset is empty - enable at least one character type");
 	const charsetLength = charset.length;
 	const maxValid = 256 - 256 % charsetLength;
 	const randomBytes = new Uint8Array(length * 2);
+	crypto.getRandomValues(randomBytes);
 	let password = "";
 	let byteIdx = 0;
 	while (password.length < length) {
