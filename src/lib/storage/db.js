@@ -262,6 +262,21 @@ export async function searchEntries(query, options = {}) {
 }
 
 /**
+ * Move an entry to a different group (or ungroup it by passing empty string).
+ * @param {string} entryId
+ * @param {string} groupId
+ * @returns {Promise<void>}
+ */
+export async function moveEntryToGroup(entryId, groupId) {
+  const db = await getDb()
+  const entry = await db.get('entries', entryId)
+  if (!entry) throw new Error('Entry not found')
+  entry.groupId = groupId
+  entry.updatedAt = new Date().toISOString()
+  await db.put('entries', entry)
+}
+
+/**
  * Count entries per group.
  * @returns {Promise<Map<string, number>>}
  */

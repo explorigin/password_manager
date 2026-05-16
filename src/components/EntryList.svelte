@@ -6,6 +6,7 @@
   let loading = $state(true)
   let error = $state('')
   let resultCount = $state(0)
+  let dragging = $state(false)
 
   let { onSelect, onAdd } = $props()
 
@@ -82,8 +83,15 @@
       </thead>
       <tbody>
         {#each entries as entry (entry.id)}
-          <tr onclick={() => onSelect(entry.id)} class="entry-row">
+          <tr
+            draggable={true}
+            onclick={() => onSelect(entry.id)}
+            ondragstart={(e) => { dragging = true; e.dataTransfer.setData('text/plain', entry.id); e.dataTransfer.effectAllowed = 'move'; }}
+            ondragend={() => { dragging = false; }}
+            class="entry-row {dragging ? 'dragging' : ''}"
+          >
             <td>
+              <span class="drag-handle" aria-hidden="true">⠿</span>
               <span class="entry-title">{entry.title}</span>
             </td>
             <td>
@@ -153,18 +161,39 @@
   }
 
   .entry-row {
-    cursor: pointer;
-    transition: background-color 150ms;
+    cursor: grab;
+    transition: background-color 150ms, opacity 150ms;
+  }
+
+  .entry-row:active {
+    cursor: grabbing;
   }
 
   .entry-row:hover {
     background: var(--color-surface-hover);
   }
 
+  .entry-row.dragging {
+    opacity: 0.35;
+  }
+
   .entry-row td {
     padding: 10px 12px;
     font-size: 0.875rem;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .drag-handle {
+    color: var(--color-text-muted);
+    opacity: 0.3;
+    margin-right: 6px;
+    font-size: 0.9rem;
+    user-select: none;
+    transition: opacity 150ms;
+  }
+
+  .entry-row:hover .drag-handle {
+    opacity: 0.7;
   }
 
   .entry-title {

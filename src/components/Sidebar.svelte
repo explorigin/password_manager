@@ -1,5 +1,5 @@
 <script>
-  import { getGroups, addGroup, updateGroup, deleteGroup, getEntryCountsByGroup } from '../lib/storage/db.js'
+  import { getGroups, addGroup, updateGroup, deleteGroup, getEntryCountsByGroup, moveEntryToGroup } from '../lib/storage/db.js'
   import { createGroup, validateGroup } from '../lib/models/schema.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
@@ -15,6 +15,26 @@
   let groupError = $state('')
   let showDeleteGroupConfirm = $state(null) // groupId being confirmed for deletion
   let deletingGroup = $derived(groups.find(g => g.id === showDeleteGroupConfirm))
+
+  // Drag-and-drop state
+  let dragOverGroupId = $state(null)
+  let droppedGroupId = $state(null)
+
+  async function handleDrop(groupId, entryId) {
+    try {
+      await moveEntryToGroup(entryId, groupId)
+      droppedGroupId = groupId
+      setTimeout(() => { droppedGroupId = null }, 600)
+      await loadData()
+      searchStore.refresh()
+    } catch (e) {
+      // silent fail
+    }
+  }
+
+  function canDrop(groupId) {
+    return groupId !== searchStore.activeGroupId
+  }
 
   const GROUP_COLORS = [
     '#6c63ff', '#e5484d', '#34d399', '#fbbf24', '#3b82f6',
@@ -112,11 +132,15 @@
     {#each groups as group}
       <div class="group-row">
         <button
-          class="group-item {searchStore.activeGroupId === group.id ? 'active' : ''}"
+          class="group-item {searchStore.activeGroupId === group.id ? 'active' : ''} {dragOverGroupId === group.id ? 'drag-over' : ''} {droppedGroupId === group.id ? 'dropped' : ''}"
           onclick={() => searchStore.activeGroupId = group.id}
+          ondragover={(e) => { if (canDrop(group.id)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; dragOverGroupId = group.id; } }}
+          ondragleave={() => { if (dragOverGroupId === group.id) dragOverGroupId = null; }}
+          ondrop={(e) => { e.preventDefault(); dragOverGroupId = null; if (canDrop(group.id)) { const entryId = e.dataTransfer.getData('text/plain'); if (entryId) handleDrop(group.id, entryId); } }}
         >
           <span class="group-color" style="background-color: {group.color || '#6c63ff'}"></span>
           <span class="group-name">{group.name}</span>
+          <span class="drop-icon">📥</span>
         </button>
         <div class="group-actions">
           <button class="group-action-btn" onclick={() => openGroupForm(group)} title="Edit group">✏️</button>
@@ -248,6 +272,35 @@
   .group-item.active {
     background: rgba(108, 99, 255, 0.15);
     color: var(--color-primary);
+  }
+
+  .group-item.drag-over {
+    background: rgba(108, 99, 255, 0.2);
+    border: 2px dashed var(--color-primary);
+    outline: 2px solid rgba(108, 99, 255, 0.25);
+    outline-offset: -4px;
+    transform: scale(1.02);
+  }
+
+  .group-item.drag-over .drop-icon {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  .group-item.dropped {
+    animation: dropFlash 600ms ease;
+  }
+
+  @keyframes dropFlash {
+    0% { background: rgba(52, 211, 153, 0.35); }
+    100% { background: transparent; }
+  }
+
+  .drop-icon {
+    opacity: 0;
+    font-size: 0.85rem;
+    transition: opacity 150ms, transform 150ms;
+    flex-shrink: 0;
   }
 
   .group-icon {
