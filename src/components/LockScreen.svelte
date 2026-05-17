@@ -3,6 +3,7 @@
   import { deriveKey, createTestPayload, verifyPassword } from '../lib/crypto/crypto.js'
   import { saveVaultMeta, loadVaultMeta, isVaultInitialized, ensureTrashGroup } from '../lib/storage/db.js'
   import { startAutoLock } from '../lib/stores/security.svelte.js'
+  import { settings } from '../lib/stores/settings.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
 
   let masterPassword = $state('')
@@ -42,6 +43,7 @@
 
         await saveVaultMeta(salt, testEncrypted, testPlaintext)
         await ensureTrashGroup()
+        await settings.load()
         app.isUnlocked = true
         startAutoLock()
       } else {
@@ -64,6 +66,7 @@
 
         app.salt = meta.salt
         app.encryptionKey = key
+        await settings.load()
         app.isUnlocked = true
         startAutoLock()
       }

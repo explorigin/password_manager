@@ -118,6 +118,31 @@ export async function isVaultInitialized() {
 }
 
 // ========================
+//  Settings (user preferences in meta store)
+// ========================
+
+/**
+ * Save a single setting as a key/value pair in the meta store.
+ * @param {string} key
+ * @param {*} value
+ */
+export async function saveSetting(key, value) {
+  const db = await getDb()
+  await db.put('meta', { key: 'setting:' + key, value })
+}
+
+/**
+ * Load a single setting from the meta store.
+ * @param {string} key
+ * @returns {Promise<*>} The value, or undefined if not set
+ */
+export async function getSetting(key) {
+  const db = await getDb()
+  const row = await db.get('meta', 'setting:' + key)
+  return row?.value ?? undefined
+}
+
+// ========================
 //  Groups
 // ========================
 

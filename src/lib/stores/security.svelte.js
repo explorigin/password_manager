@@ -3,24 +3,26 @@
  */
 
 import { app } from './app.svelte.js'
-
-const DEFAULT_AUTO_LOCK_MINUTES = 5
+import { settings } from './settings.svelte.js'
 
 let autoLockTimer = null
-let autoLockMinutes = 5
+
+// Activity listeners — registered once, cleaned up on stop
+let activityHandler = null
+let activityEvents = null
 
 /**
- * Start the auto-lock timer. Resets every time the user interacts.
- * @param {number} minutes - Auto-lock after N minutes of inactivity
+ * Start (or restart) the auto-lock timer using current settings.
  */
-export function startAutoLock(minutes = DEFAULT_AUTO_LOCK_MINUTES) {
-  autoLockMinutes = minutes
+export function startAutoLock() {
   resetAutoLock()
 
   // Listen for user activity to reset the timer
-  const events = ['mousedown', 'keydown', 'scroll', 'touchstart']
-  const handler = () => resetAutoLock()
-  events.forEach(evt => window.addEventListener(evt, handler, { passive: true }))
+  if (!activityHandler) {
+    activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart']
+    activityHandler = () => resetAutoLock()
+    activityEvents.forEach(evt => window.addEventListener(evt, activityHandler, { passive: true }))
+  }
 
   // Listen for visibility change (user switches tabs)
   document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -29,29 +31,26 @@ export function startAutoLock(minutes = DEFAULT_AUTO_LOCK_MINUTES) {
   window.addEventListener('beforeunload', clearKeyOnExit)
 
   // Store cleanup function
-  window.__vaultCleanup = () => {
-    events.forEach(evt => window.removeEventListener(evt, handler))
-    document.removeEventListener('visibilitychange', handleVisibilityChange)
-    window.removeEventListener('beforeunload', clearKeyOnExit)
-    if (autoLockTimer) clearTimeout(autoLockTimer)
-  }
+  window.__vaultCleanup = stopAutoLock
 }
 
 /**
- * Reset the auto-lock timer.
+ * Reset the auto-lock timer using the current settings value.
  */
 function resetAutoLock() {
   if (autoLockTimer) clearTimeout(autoLockTimer)
+  const minutes = settings.autoLockMinutes ?? 5
   autoLockTimer = setTimeout(() => {
     app.lockVault()
-  }, autoLockMinutes * 60 * 1000)
+  }, minutes * 60 * 1000)
 }
 
 /**
- * Handle visibility change — lock when user switches away from tab.
+ * Handle visibility change — lock when user switches away from tab
+ * (only if lockOnTabSwitch is enabled).
  */
 function handleVisibilityChange() {
-  if (document.hidden && app.isUnlocked) {
+  if (document.hidden && app.isUnlocked && settings.lockOnTabSwitch) {
     app.lockVault()
   }
 }
@@ -64,13 +63,22 @@ function clearKeyOnExit() {
 }
 
 /**
- * Stop auto-lock (e.g., when manually locking).
+ * Stop auto-lock and remove all listeners.
  */
 export function stopAutoLock() {
   if (autoLockTimer) {
     clearTimeout(autoLockTimer)
     autoLockTimer = null
   }
+
+  if (activityHandler && activityEvents) {
+    activityEvents.forEach(evt => window.removeEventListener(evt, activityHandler))
+    activityHandler = null
+    activityEvents = null
+  }
+
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  window.removeEventListener('beforeunload', clearKeyOnExit)
 }
 
 /**

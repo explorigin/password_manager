@@ -8,9 +8,10 @@
   import EntryDetail from './EntryDetail.svelte'
   import EntryForm from './EntryForm.svelte'
   import ImportExport from './ImportExport.svelte'
+  import SettingsDialog from './SettingsDialog.svelte'
 
   let sidebarOpen = $state(false)
-  let viewMode = $state('list') // 'list' | 'detail' | 'form'
+  let viewMode = $state('list') // 'list' | 'detail' | 'form' | 'settings'
   let selectedEntryId = $state(null)
   let showEmptyTrashConfirm = $state(false)
   let emptyingTrash = $state(false)
@@ -35,9 +36,14 @@
     sidebarOpen = false
   }
 
+  function goSettings() {
+    viewMode = 'settings'
+    sidebarOpen = false
+  }
+
   function handleBack() {
-    if (viewMode === 'form') {
-      goDetail(selectedEntryId)
+    if (viewMode === 'form' || viewMode === 'settings') {
+      goList()
     } else {
       goList()
     }
@@ -94,6 +100,8 @@
           <h1>Entry Details</h1>
         {:else if viewMode === 'form'}
           <h1>{selectedEntryId ? 'Edit Entry' : 'New Entry'}</h1>
+        {:else if viewMode === 'settings'}
+          <h1>Settings</h1>
         {/if}
       </div>
       <div class="top-bar-actions">
@@ -106,6 +114,7 @@
           <button class="btn btn-primary btn-sm" onclick={() => goForm(null)}>+ New Entry</button>
         {/if}
         <ImportExport />
+        <button class="btn btn-ghost btn-sm" onclick={goSettings} title="Settings">⚙️</button>
         <button class="btn btn-ghost btn-sm" onclick={handleLock} title="Lock vault">🔒</button>
       </div>
     </div>
@@ -126,6 +135,8 @@
           onSave={goList}
           onCancel={handleBack}
         />
+      {:else if viewMode === 'settings'}
+        <SettingsDialog onBack={goList} />
       {/if}
     </div>
   </main>
