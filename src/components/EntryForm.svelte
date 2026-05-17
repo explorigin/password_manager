@@ -4,8 +4,7 @@
   import { createEntry, updateEntry as updateEntryModel, validateEntry, isTrashGroup } from '../lib/models/schema.js'
   import { generatePassword } from '../lib/crypto/crypto.js'
   import { app } from '../lib/stores/app.svelte.js'
-  import PasswordGenerator from './PasswordGenerator.svelte'
-import { autofocus } from '../lib/autofocus.js'
+  import { autofocus } from '../lib/autofocus.js'
 
   let { entryId, onSave, onCancel } = $props()
 

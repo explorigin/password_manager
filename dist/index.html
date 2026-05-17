@@ -5216,8 +5216,8 @@ async function encrypt(plaintext, key) {
 */
 async function decrypt(encryptedJson, key) {
 	const { iv, ciphertext } = JSON.parse(encryptedJson);
-	const ciphertextBuffer = base64ToUint8Array$1(ciphertext);
-	const ivBuffer = base64ToUint8Array$1(iv);
+	const ciphertextBuffer = base64ToUint8Array(ciphertext);
+	const ivBuffer = base64ToUint8Array(iv);
 	const decrypted = await crypto.subtle.decrypt({
 		name: "AES-GCM",
 		iv: ivBuffer
@@ -5262,7 +5262,7 @@ function uint8ArrayToBase64(buffer) {
 	for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
 	return btoa(binary);
 }
-function base64ToUint8Array$1(base64) {
+function base64ToUint8Array(base64) {
 	const binary = atob(base64);
 	const bytes = new Uint8Array(binary.length);
 	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -5518,6 +5518,14 @@ async function addEntry(entry) {
 */
 async function updateEntry(entry) {
 	await (await getDb()).put("entries", entry);
+}
+/**
+* Delete an entry.
+* @param {string} entryId
+* @returns {Promise<void>}
+*/
+async function deleteEntry(entryId) {
+	await (await getDb()).delete("entries", entryId);
 }
 /**
 * Get a single entry by ID.
@@ -5783,9 +5791,9 @@ function autofocus(node, condition = true) {
 }
 //#endregion
 //#region src/components/LockScreen.svelte
-var root_1$8 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-7sq1ct" role="alert"> </div>`);
+var root_1$7 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-7sq1ct" role="alert"> </div>`);
 var root_2$6 = /* @__PURE__ */ from_html(`<div class="form-group"><label for="confirm-password">Confirm Password</label> <input id="confirm-password" type="password" placeholder="Confirm master password" autocomplete="new-password"/></div>`);
-var root$8 = /* @__PURE__ */ from_html(`<div class="lock-screen svelte-7sq1ct"><div class="lock-card svelte-7sq1ct"><div class="lock-icon svelte-7sq1ct">🔐</div> <h1 class="svelte-7sq1ct">Password Vault</h1> <p class="subtitle svelte-7sq1ct"> </p> <!> <form class="lock-form svelte-7sq1ct"><div class="form-group"><label for="master-password">Master Password</label> <input id="master-password" type="password" placeholder="Enter master password" autocomplete="current-password"/></div> <!> <button type="submit" class="btn btn-primary w-full"> </button></form> <p class="hint svelte-7sq1ct"> </p></div></div>`);
+var root$7 = /* @__PURE__ */ from_html(`<div class="lock-screen svelte-7sq1ct"><div class="lock-card svelte-7sq1ct"><div class="lock-icon svelte-7sq1ct">🔐</div> <h1 class="svelte-7sq1ct">Password Vault</h1> <p class="subtitle svelte-7sq1ct"> </p> <!> <form class="lock-form svelte-7sq1ct"><div class="form-group"><label for="master-password">Master Password</label> <input id="master-password" type="password" placeholder="Enter master password" autocomplete="current-password"/></div> <!> <button type="submit" class="btn btn-primary w-full"> </button></form> <p class="hint svelte-7sq1ct"> </p></div></div>`);
 function LockScreen($$anchor, $$props) {
 	push($$props, true);
 	let masterPassword = /* @__PURE__ */ state("");
@@ -5847,14 +5855,14 @@ function LockScreen($$anchor, $$props) {
 		set(masterPassword, "");
 		set(confirmPassword, "");
 	}
-	var div = root$8();
+	var div = root$7();
 	var div_1 = child(div);
 	var p = sibling(child(div_1), 4);
 	var text = child(p, true);
 	reset(p);
 	var node = sibling(p, 2);
 	var consequent = ($$anchor) => {
-		var div_2 = root_1$8();
+		var div_2 = root_1$7();
 		var text_1 = child(div_2, true);
 		reset(div_2);
 		template_effect(() => set_text(text_1, get(error)));
@@ -5968,7 +5976,7 @@ var root_4$5 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-181dlm
 var root_5$4 = /* @__PURE__ */ from_html(`<button></button>`);
 var root_3$5 = /* @__PURE__ */ from_html(`<div class="modal-overlay svelte-181dlmc" role="presentation"><div class="modal svelte-181dlmc" role="dialog" aria-modal="true" aria-label="Group settings" tabindex="-1"><h3 class="svelte-181dlmc"> </h3> <!> <div class="form-group svelte-181dlmc"><label for="group-name" class="svelte-181dlmc">Group Name</label> <input id="group-name" type="text" placeholder="e.g. Work, Personal" class="svelte-181dlmc"/></div> <div class="form-group svelte-181dlmc"><span class="field-label svelte-181dlmc">Color</span> <div class="color-picker svelte-181dlmc"></div></div> <div class="modal-actions svelte-181dlmc"><button class="btn btn-primary svelte-181dlmc"> </button> <button class="btn btn-ghost svelte-181dlmc">Cancel</button></div></div></div>`);
 var root_6$4 = /* @__PURE__ */ from_html(`<div class="modal-overlay svelte-181dlmc" role="presentation"><div class="modal svelte-181dlmc" role="dialog" aria-modal="true" aria-label="Delete group confirmation" tabindex="-1"><h3 class="svelte-181dlmc">Delete Group</h3> <p class="svelte-181dlmc">Delete "<strong class="svelte-181dlmc"> </strong>"? Entries in this group will become ungrouped.</p> <div class="modal-actions svelte-181dlmc"><button class="btn btn-danger svelte-181dlmc">Yes, delete</button> <button class="btn btn-ghost svelte-181dlmc">Cancel</button></div></div></div>`);
-var root$7 = /* @__PURE__ */ from_html(`<div class="sidebar-content svelte-181dlmc"><div class="sidebar-header svelte-181dlmc"><h2 class="svelte-181dlmc">🔐 Vault</h2></div> <div class="search-box svelte-181dlmc"><input type="text" placeholder="Search entries..." class="svelte-181dlmc"/></div> <nav class="groups-nav svelte-181dlmc"><button><span class="group-icon svelte-181dlmc">📋</span> <span class="group-name svelte-181dlmc">All Entries</span></button> <!></nav> <div class="trash-section svelte-181dlmc"><button><span class="group-color svelte-181dlmc"></span> <span class="group-name svelte-181dlmc"> </span></button></div> <div class="sidebar-footer svelte-181dlmc"><button class="btn btn-ghost btn-sm w-full svelte-181dlmc">+ New Group</button></div> <!> <!></div>`);
+var root$6 = /* @__PURE__ */ from_html(`<div class="sidebar-content svelte-181dlmc"><div class="sidebar-header svelte-181dlmc"><h2 class="svelte-181dlmc">🔐 Vault</h2></div> <div class="search-box svelte-181dlmc"><input type="text" placeholder="Search entries..." class="svelte-181dlmc"/></div> <nav class="groups-nav svelte-181dlmc"><button><span class="group-icon svelte-181dlmc">📋</span> <span class="group-name svelte-181dlmc">All Entries</span></button> <!></nav> <div class="trash-section svelte-181dlmc"><button><span class="group-color svelte-181dlmc"></span> <span class="group-name svelte-181dlmc"> </span></button></div> <div class="sidebar-footer svelte-181dlmc"><button class="btn btn-ghost btn-sm w-full svelte-181dlmc">+ New Group</button></div> <!> <!></div>`);
 function Sidebar($$anchor, $$props) {
 	push($$props, true);
 	let groups = /* @__PURE__ */ state(proxy([]));
@@ -5995,23 +6003,6 @@ function Sidebar($$anchor, $$props) {
 	function canDrop(groupId) {
 		return groupId !== search.activeGroupId && !isTrashGroup(groupId);
 	}
-	const GROUP_COLORS = [
-		"#6c63ff",
-		"#e5484d",
-		"#34d399",
-		"#fbbf24",
-		"#3b82f6",
-		"#ec4899",
-		"#8b5cf6",
-		"#14b8a6",
-		"#f97316",
-		"#06b6d4",
-		"#a855f7",
-		"#ef4444",
-		"#22c55e",
-		"#eab308",
-		"#6366f1"
-	];
 	async function loadData() {
 		await ensureTrashGroup();
 		set(groups, await getGroups(), true);
@@ -6063,7 +6054,7 @@ function Sidebar($$anchor, $$props) {
 			set(groupError, "Failed to delete group: " + e.message);
 		}
 	}
-	var div = root$7();
+	var div = root$6();
 	var div_1 = sibling(child(div), 2);
 	var input = child(div_1);
 	remove_input_defaults(input);
@@ -6236,7 +6227,7 @@ function Sidebar($$anchor, $$props) {
 delegate(["input", "click"]);
 //#endregion
 //#region src/components/EntryList.svelte
-var root_1$7 = /* @__PURE__ */ from_html(`<div class="loading svelte-13s7gu4">Loading entries...</div>`);
+var root_1$6 = /* @__PURE__ */ from_html(`<div class="loading svelte-13s7gu4">Loading entries...</div>`);
 var root_2$4 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-13s7gu4"> </div>`);
 var root_4$4 = /* @__PURE__ */ from_html(`<button class="btn btn-primary mt-3">+ New Entry</button>`);
 var root_3$4 = /* @__PURE__ */ from_html(`<div class="empty-state svelte-13s7gu4"><p class="empty-icon svelte-13s7gu4"> </p> <p class="empty-text svelte-13s7gu4"> </p> <p class="empty-hint svelte-13s7gu4"> </p> <!></div>`);
@@ -6246,7 +6237,7 @@ var root_9$1 = /* @__PURE__ */ from_html(`<span class="drag-handle svelte-13s7gu
 var root_10$1 = /* @__PURE__ */ from_html(`<td class="svelte-13s7gu4"><button class="btn btn-ghost btn-sm restore-btn svelte-13s7gu4" title="Restore entry">↩️</button></td>`);
 var root_8$2 = /* @__PURE__ */ from_html(`<tr><td class="svelte-13s7gu4"><!> <span class="entry-title svelte-13s7gu4"> </span></td><td class="svelte-13s7gu4"><span class="entry-username svelte-13s7gu4"> </span></td><td class="svelte-13s7gu4"><span class="entry-url truncate svelte-13s7gu4"> </span></td><td class="svelte-13s7gu4"><span class="entry-notes truncate svelte-13s7gu4"> </span></td><!></tr>`);
 var root_5$3 = /* @__PURE__ */ from_html(`<div class="results-info svelte-13s7gu4"><span class="text-sm text-muted"> <!></span></div> <table class="entries-table svelte-13s7gu4"><thead><tr><th class="svelte-13s7gu4">Title</th><th class="svelte-13s7gu4">Username</th><th class="svelte-13s7gu4">URL</th><th class="svelte-13s7gu4">Notes</th><!></tr></thead><tbody></tbody></table>`, 1);
-var root$6 = /* @__PURE__ */ from_html(`<div class="entry-list"><!></div>`);
+var root$5 = /* @__PURE__ */ from_html(`<div class="entry-list"><!></div>`);
 function EntryList($$anchor, $$props) {
 	push($$props, true);
 	let entries = /* @__PURE__ */ state(proxy([]));
@@ -6285,10 +6276,10 @@ function EntryList($$anchor, $$props) {
 		search.refreshTrigger;
 		loadEntries();
 	});
-	var div = root$6();
+	var div = root$5();
 	var node = child(div);
 	var consequent = ($$anchor) => {
-		append($$anchor, root_1$7());
+		append($$anchor, root_1$6());
 	};
 	var consequent_1 = ($$anchor) => {
 		var div_2 = root_2$4();
@@ -6443,7 +6434,7 @@ function EntryList($$anchor, $$props) {
 delegate(["click"]);
 //#endregion
 //#region src/components/EntryDetail.svelte
-var root_1$6 = /* @__PURE__ */ from_html(`<div class="toast svelte-dssgjx"> </div>`);
+var root_1$5 = /* @__PURE__ */ from_html(`<div class="toast svelte-dssgjx"> </div>`);
 var root_2$3 = /* @__PURE__ */ from_html(`<div class="loading svelte-dssgjx">Loading...</div>`);
 var root_3$3 = /* @__PURE__ */ from_html(`<div class="error-banner svelte-dssgjx"> </div>`);
 var root_4$3 = /* @__PURE__ */ from_html(`<div class="empty-state svelte-dssgjx">Entry not found</div>`);
@@ -6455,7 +6446,7 @@ var root_10 = /* @__PURE__ */ from_html(`<div class="detail-field"><span class="
 var root_11 = /* @__PURE__ */ from_html(`<div class="modal-overlay svelte-dssgjx" role="presentation"><div class="modal svelte-dssgjx" role="dialog" aria-modal="true" aria-label="Move to trash confirmation" tabindex="-1"><h3 class="svelte-dssgjx">Move to Trash</h3> <p class="svelte-dssgjx">Move "<strong> </strong>" to the trash? You can restore it later.</p> <div class="modal-actions svelte-dssgjx"><button class="btn btn-danger"> </button> <button class="btn btn-ghost">Cancel</button></div></div></div>`);
 var root_12 = /* @__PURE__ */ from_html(`<div class="modal-overlay svelte-dssgjx" role="presentation"><div class="modal svelte-dssgjx" role="dialog" aria-modal="true" aria-label="Permanent delete confirmation" tabindex="-1"><h3 class="svelte-dssgjx">Delete Forever</h3> <p class="svelte-dssgjx">Permanently delete "<strong> </strong>"? This cannot be undone.</p> <div class="modal-actions svelte-dssgjx"><button class="btn btn-danger"> </button> <button class="btn btn-ghost">Cancel</button></div></div></div>`);
 var root_5$2 = /* @__PURE__ */ from_html(`<div class="detail-card svelte-dssgjx"><div class="detail-header svelte-dssgjx"><h2 class="svelte-dssgjx"> </h2> <div class="header-actions svelte-dssgjx"><!></div></div> <div class="detail-fields svelte-dssgjx"><!> <div class="detail-field"><span class="field-label svelte-dssgjx">Password</span> <div class="field-value svelte-dssgjx"><span> </span> <button class="btn btn-ghost btn-sm" title="Toggle visibility"> </button> <button class="btn btn-ghost btn-sm copy-btn svelte-dssgjx" title="Copy password">📋</button></div></div> <!> <!></div> <div class="detail-meta svelte-dssgjx"><span class="text-xs text-muted"> </span> <span class="text-xs text-muted"> </span></div></div> <!> <!>`, 1);
-var root$5 = /* @__PURE__ */ from_html(`<div class="entry-detail"><!> <!></div>`);
+var root$4 = /* @__PURE__ */ from_html(`<div class="entry-detail"><!> <!></div>`);
 function EntryDetail($$anchor, $$props) {
 	push($$props, true);
 	let entry = /* @__PURE__ */ state(null);
@@ -6523,8 +6514,7 @@ function EntryDetail($$anchor, $$props) {
 	async function handlePermanentDelete() {
 		set(deleting, true);
 		try {
-			await moveToTrash($$props.entryId);
-			await emptyTrash();
+			await deleteEntry($$props.entryId);
 			$$props.onBack();
 		} catch (e) {
 			set(error, "Failed to permanently delete: " + e.message);
@@ -6532,10 +6522,10 @@ function EntryDetail($$anchor, $$props) {
 		set(deleting, false);
 		set(showPermanentDeleteConfirm, false);
 	}
-	var div = root$5();
+	var div = root$4();
 	var node = child(div);
 	var consequent = ($$anchor) => {
-		var div_1 = root_1$6();
+		var div_1 = root_1$5();
 		var text_1 = child(div_1, true);
 		reset(div_1);
 		template_effect(() => set_text(text_1, get(toast)));
@@ -6746,7 +6736,6 @@ function EntryDetail($$anchor, $$props) {
 	append($$anchor, div);
 	pop();
 }
-delegate(["click"]);
 delegate(["click"]);
 //#endregion
 //#region src/components/EntryForm.svelte

@@ -1,6 +1,6 @@
 <script>
   import { getGroups, addGroup, updateGroup, deleteGroup, moveEntryToGroup, ensureTrashGroup } from '../lib/storage/db.js'
-  import { createGroup, validateGroup, isTrashGroup, TRASH_GROUP_NAME, TRASH_GROUP_COLOR } from '../lib/models/schema.js'
+  import { createGroup, validateGroup, isTrashGroup, TRASH_GROUP_NAME, TRASH_GROUP_COLOR, GROUP_COLORS } from '../lib/models/schema.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
 
@@ -34,12 +34,6 @@
   function canDrop(groupId) {
     return groupId !== searchStore.activeGroupId && !isTrashGroup(groupId)
   }
-
-  const GROUP_COLORS = [
-    '#6c63ff', '#e5484d', '#34d399', '#fbbf24', '#3b82f6',
-    '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#06b6d4',
-    '#a855f7', '#ef4444', '#22c55e', '#eab308', '#6366f1',
-  ]
 
   async function loadData() {
     await ensureTrashGroup()

@@ -12,7 +12,7 @@
  */
 
 import { openDB } from 'idb'
-import { deriveKey, decrypt, encrypt } from '../crypto/crypto.js'
+import { deriveKey, decrypt, encrypt, base64ToUint8Array } from '../crypto/crypto.js'
 import { TRASH_GROUP_ID, createTrashGroup, isTrashGroup } from '../models/schema.js'
 
 // Re-export for convenience
@@ -369,21 +369,6 @@ export async function moveEntryToGroup(entryId, groupId) {
   entry.groupId = groupId
   entry.updatedAt = new Date().toISOString()
   await db.put('entries', entry)
-}
-
-/**
- * Count entries per group.
- * @returns {Promise<Map<string, number>>}
- */
-export async function getEntryCountsByGroup() {
-  const db = await getDb()
-  const all = await db.getAll('entries')
-  const counts = new Map()
-  for (const entry of all) {
-    const gid = entry.groupId || ''
-    counts.set(gid, (counts.get(gid) || 0) + 1)
-  }
-  return counts
 }
 
 // ========================

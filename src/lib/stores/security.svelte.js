@@ -81,10 +81,3 @@ export function stopAutoLock() {
   window.removeEventListener('beforeunload', clearKeyOnExit)
 }
 
-/**
- * Check if Web Crypto API is available.
- * @returns {boolean}
- */
-export function isCryptoAvailable() {
-  return typeof crypto !== 'undefined' && crypto.subtle !== undefined
-}

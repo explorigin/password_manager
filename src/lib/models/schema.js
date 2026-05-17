@@ -97,7 +97,7 @@ export function updateEntry(existing, data) {
  * @property {string} createdAt - ISO timestamp
  */
 
-const GROUP_COLORS = [
+export const GROUP_COLORS = [
   '#6c63ff', '#e5484d', '#34d399', '#fbbf24', '#3b82f6',
   '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#06b6d4',
 ]

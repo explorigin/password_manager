@@ -1,5 +1,5 @@
 <script>
-  import { getEntryById, moveToTrash, emptyTrash } from '../lib/storage/db.js'
+  import { getEntryById, moveToTrash, deleteEntry } from '../lib/storage/db.js'
   import { decrypt } from '../lib/crypto/crypto.js'
   import { app } from '../lib/stores/app.svelte.js'
   import { isTrashGroup } from '../lib/models/schema.js'
@@ -80,11 +80,9 @@
   }
 
   async function handlePermanentDelete() {
-    // Move to trash first (if not already), then empty trash
     deleting = true
     try {
-      await moveToTrash(entryId)
-      await emptyTrash()
+      await deleteEntry(entryId)
       onBack()
     } catch (e) {
       error = 'Failed to permanently delete: ' + e.message

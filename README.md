@@ -4,11 +4,11 @@ An offline-first password manager that runs entirely in your browser. No server,
 
 ## Features
 
-- **AES-256-GCM encryption** — All credentials encrypted with a key derived from your master password via PBKDF2 (100,000 iterations). The key exists only in memory.
+- **AES-256-GCM encryption** — All credentials encrypted with a key derived from your master password via PBKDF2 (600,000 iterations). The key exists only in memory.
 - **Zero network calls** — Works from `file://` or `localhost`. No APIs, no analytics, no telemetry.
 - **Group management** — Organize entries into color-coded groups. Create, rename, delete.
 - **Full-text search** — Instant search across title, username, URL, and notes.
-- **Password generator** — Configurable length (4–64), character types, custom exclusions, strength indicator.
+- **Password generator** — One-click random password generation in the entry form (🎲 button). Uses Web Crypto API for cryptographically secure randomness.
 - **Copy to clipboard** — One-click copy with 15-second auto-clear.
 - **JSON import/export** — Export your entire vault as encrypted JSON. Import with merge or replace mode.
 - **Auto-lock** — Vault locks automatically on tab switch, visibility change, or 5-minute inactivity timer.
@@ -40,7 +40,7 @@ The single-file output is handled by [`vite-plugin-singlefile`](https://www.npmj
 
 ```
 Master Password ──PBKDF2──→ 256-bit Key ──AES-GCM──→ Encrypted Credential
-                  (100k iters)
+                  (600k iters)
                       │
                       └── Salt stored in IndexedDB (not encrypted)
 ```
@@ -62,11 +62,11 @@ Master Password ──PBKDF2──→ 256-bit Key ──AES-GCM──→ Encrypt
 | Threat | Mitigation |
 |---|---|
 | Key persistence | Key stored only in `$state`, cleared on lock/close |
-| Weak passwords | Strength indicator on generator |
+| Weak passwords | 16-character default with mixed character types |
 | Clipboard leakage | Auto-clear after 15 seconds |
 | Tab left open | Auto-lock on visibility change (tab switch) |
 | Database tampering | Passwords encrypted at rest with AES-256-GCM |
-| Brute force | PBKDF2 with 100,000 iterations slows offline attacks |
+| Brute force | PBKDF2 with 600,000 iterations slows offline attacks |
 
 ### Known limitations
 
