@@ -10,7 +10,7 @@ An offline-first password manager that runs entirely in your browser. No server,
 - **Full-text search** — Instant search across title, username, URL, and notes.
 - **Password generator** — One-click random password generation in the entry form (🎲 button). Uses Web Crypto API for cryptographically secure randomness.
 - **Copy to clipboard** — One-click copy with 15-second auto-clear.
-- **JSON import/export** — Export your entire vault as encrypted JSON. Import with merge or replace mode.
+- **JSON import/export** — Export your vault as encrypted JSON with selective group filtering. Import with merge or replace mode.
 - **Auto-lock** — Vault locks automatically on tab switch, visibility change, or 5-minute inactivity timer.
 - **Dark theme** — Responsive layout that works on desktop and mobile.
 

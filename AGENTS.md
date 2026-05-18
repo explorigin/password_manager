@@ -21,7 +21,7 @@ src/
 │   └── SettingsDialog.svelte   # Auto-lock and tab-switch settings
 ├── lib/
 │   ├── crypto/crypto.js        # Web Crypto API: PBKDF2 key derivation, AES-GCM encrypt/decrypt, password generator
-│   ├── storage/db.js           # IndexedDB layer (idb wrapper): entries, groups, meta stores
+│   ├── storage/db.js           # IndexedDB layer (idb wrapper): entries, groups, meta stores, exportSelected(groupIds)
 │   ├── models/schema.js        # Data models: CredentialEntry, Group; validation; ID generation
 │   ├── autofocus.js            # Svelte action for autofocus on mount
 │   └── stores/
@@ -80,6 +80,11 @@ Password verification uses a test payload (random string encrypted at vault crea
 - Auto-lock triggers on tab visibility change and configurable inactivity timer (default 5 min).
 - Clipboard auto-clears after 15 seconds.
 - No browser fingerprinting or anti-keylogger protections.
+
+## Export
+
+- `exportSelected(groupIds)` replaces the old `exportAll()` — accepts an array of group IDs to export. Pass `null` or `[]` for a full export. Vault meta (salt, test payload) is always included for import decryption.
+- `ImportExport.svelte` fetches groups/entries on modal open and shows a checkbox list for group selection with live entry count.
 
 ## Known Bug Fixes
 

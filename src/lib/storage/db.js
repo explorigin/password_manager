@@ -376,21 +376,41 @@ export async function moveEntryToGroup(entryId, groupId) {
 // ========================
 
 /**
- * Export all data (entries + groups + meta) as a JSON object.
+ * Export data (entries + groups + meta) as a JSON object.
  * Entries remain encrypted with the source vault's key. The import function
  * requires the source vault's master password to decrypt and re-encrypt
  * entries under the target vault's key.
  *
+ * @param {string[]} [groupIds] - Array of group IDs to export. If null/empty, exports everything.
+ *   Include '' to export ungrouped entries.
  * @returns {Promise<Object>}
  */
-export async function exportAll() {
+export async function exportSelected(groupIds) {
   const db = await getDb()
-  const entries = await db.getAll('entries')
-  const groups = await db.getAll('groups')
+  const allEntries = await db.getAll('entries')
+  const allGroups = await db.getAll('groups')
 
   const saltRow = await db.get('meta', 'salt')
   const testEncryptedRow = await db.get('meta', 'testEncrypted')
   const testPlaintextRow = await db.get('meta', 'testPlaintext')
+
+  // If no groups selected, export everything
+  if (!groupIds || groupIds.length === 0) {
+    return {
+      version: DB_VERSION,
+      exportedAt: new Date().toISOString(),
+      meta: {
+        salt: saltRow?.value || null,
+        testEncrypted: testEncryptedRow?.value || null,
+        testPlaintext: testPlaintextRow?.value || null,
+      },
+      groups: allGroups,
+      entries: allEntries,
+    }
+  }
+
+  const entries = allEntries.filter(e => groupIds.includes(e.groupId))
+  const groups = allGroups.filter(g => groupIds.includes(g.id))
 
   return {
     version: DB_VERSION,

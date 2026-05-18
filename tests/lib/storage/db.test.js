@@ -21,7 +21,7 @@ import {
   moveToTrash,
   emptyTrash,
   restoreEntry,
-  exportAll,
+  exportSelected,
   importAll,
   TRASH_GROUP_ID,
 } from '../../../src/lib/storage/db.js'
@@ -446,7 +446,7 @@ describe('Export / Import', () => {
     })
     await addEntry(entry)
 
-    exportData = await exportAll()
+    exportData = await exportSelected(null)
   })
 
   it('should export all data', async () => {
@@ -459,6 +459,56 @@ describe('Export / Import', () => {
     expect(nonTrashGroups[0].name).toBe('Work')
     expect(exportData.entries).toHaveLength(1)
     expect(exportData.entries[0].title).toBe('GitHub')
+  })
+
+  it('should export with specific group IDs', async () => {
+    const group2 = createGroup('Personal')
+    await addGroup(group2)
+
+    const enc = await encrypt('personal-secret', await deriveKey('test', generateSalt()))
+    await addEntry(createEntry({
+      title: 'Netflix',
+      encryptedPassword: enc,
+      groupId: group2.id,
+    }))
+
+    // Export only the Work group
+    const workGroupId = exportData.groups.find(g => g.name === 'Work').id
+    const workOnly = await exportSelected([workGroupId])
+    expect(workOnly.groups).toHaveLength(1)
+    expect(workOnly.groups[0].name).toBe('Work')
+    expect(workOnly.entries).toHaveLength(1)
+    expect(workOnly.entries[0].title).toBe('GitHub')
+
+    // Export both groups
+    const allGroups = await getGroups()
+    const bothGroupIds = [workGroupId, group2.id]
+    const both = await exportSelected(bothGroupIds)
+    expect(both.entries).toHaveLength(2)
+    expect(both.groups).toHaveLength(2)
+  })
+
+  it('should export with empty array (full export)', async () => {
+    const emptyExport = await exportSelected([])
+    expect(emptyExport.entries).toHaveLength(1)
+    const nonTrashGroups = emptyExport.groups.filter(g => g.id !== TRASH_GROUP_ID)
+    expect(nonTrashGroups).toHaveLength(1)
+  })
+
+  it('should export only ungrouped entries with empty string groupId', async () => {
+    const enc = await encrypt('ungrouped-secret', await deriveKey('test', generateSalt()))
+    await addEntry(createEntry({
+      title: 'Ungrouped Entry',
+      encryptedPassword: enc,
+      groupId: '',
+    }))
+
+    const ungroupedExport = await exportSelected([''])
+    const ungroupedEntries = ungroupedExport.entries.filter(e => e.groupId === '')
+    expect(ungroupedEntries).toHaveLength(1)
+    expect(ungroupedEntries[0].title).toBe('Ungrouped Entry')
+    // Should not include the Work group's entry
+    expect(ungroupedExport.entries).not.toEqual(expect.arrayContaining([expect.objectContaining({ title: 'GitHub' })]))
   })
 
   it('should import with merge mode', async () => {

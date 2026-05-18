@@ -1,9 +1,18 @@
 <script>
-  import { exportAll, importAll } from '../lib/storage/db.js'
+  import { exportSelected, importAll, getGroups, getEntries } from '../lib/storage/db.js'
   import { search as searchStore } from '../lib/stores/search.svelte.js'
   import { app } from '../lib/stores/app.svelte.js'
+  import { isTrashGroup } from '../lib/models/schema.js'
 
   let showExport = $state(false)
+
+  async function openExportModal() {
+    const groups = (await getGroups()).filter(g => !isTrashGroup(g.id))
+    allGroups = [{ id: '', name: 'Ungrouped', color: '#6b7280' }, ...groups]
+    allEntries = await getEntries()
+    selectedGroupIds = allGroups.map(g => g.id)
+    showExport = true
+  }
   let showImport = $state(false)
   let importMode = $state('merge') // 'merge' or 'replace'
   let importResult = $state(null)
@@ -14,10 +23,21 @@
   let sourcePassword = $state('')
   let parsedFileData = $state(null)
 
+  // Group selection for export
+  let allGroups = $state([])
+  let allEntries = $state([])
+  let selectedGroupIds = $state([])
+  let selectAll = $derived(
+    allGroups.length > 0 && allGroups.every(g => selectedGroupIds.includes(g.id))
+  )
+  let exportEntryCount = $derived(
+    allEntries.filter(e => selectedGroupIds.includes(e.groupId)).length
+  )
+
   async function handleExport() {
     exporting = true
     try {
-      exportData = await exportAll()
+      exportData = await exportSelected(selectedGroupIds.length === allGroups.length ? null : selectedGroupIds)
       const json = JSON.stringify(exportData, null, 2)
       const blob = new Blob([json], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -31,6 +51,22 @@
       importError = 'Export failed: ' + e.message
     }
     exporting = false
+  }
+
+  function toggleSelectAll() {
+    if (selectAll) {
+      selectedGroupIds = []
+    } else {
+      selectedGroupIds = allGroups.map(g => g.id)
+    }
+  }
+
+  function toggleGroup(groupId) {
+    if (selectedGroupIds.includes(groupId)) {
+      selectedGroupIds = selectedGroupIds.filter(id => id !== groupId)
+    } else {
+      selectedGroupIds = [...selectedGroupIds, groupId]
+    }
   }
 
   async function handleFileSelect(event) {
@@ -86,7 +122,7 @@
 
 <div class="import-export">
   <!-- Export button -->
-  <button class="btn btn-ghost btn-sm" onclick={() => showExport = true} title="Export">
+  <button class="btn btn-ghost btn-sm" onclick={openExportModal} title="Export">
     📤 Export
   </button>
 
@@ -101,9 +137,32 @@
       <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
       <div class="modal" role="dialog" aria-modal="true" aria-label="Export vault" tabindex="-1" onclick={(e) => e.stopPropagation()}>
         <h3>Export Vault</h3>
-        <p>All entries and groups will be exported. You'll need the source vault's master password when importing into another vault.</p>
+        <p>Select which groups to export. You'll need the source vault's master password when importing into another vault.</p>
+
+        <div class="group-select-header">
+          <label class="checkbox-label">
+            <input type="checkbox" checked={selectAll} onchange={toggleSelectAll} />
+            <span>Select all</span>
+          </label>
+          <span class="entry-count">{exportEntryCount} entries</span>
+        </div>
+
+        <div class="group-select-list">
+          {#each allGroups as group}
+            <label class="checkbox-label group-checkbox">
+              <input
+                type="checkbox"
+                checked={selectedGroupIds.includes(group.id)}
+                onchange={() => toggleGroup(group.id)}
+              />
+              <span class="group-color-dot" style="background-color: {group.color || '#6c63ff'}"></span>
+              <span class="group-name">{group.name}</span>
+            </label>
+          {/each}
+        </div>
+
         <div class="modal-actions">
-          <button class="btn btn-primary" onclick={handleExport} disabled={exporting}>
+          <button class="btn btn-primary" onclick={handleExport} disabled={exporting || selectedGroupIds.length === 0}>
             {exporting ? 'Exporting...' : '📤 Export JSON'}
           </button>
           <button class="btn btn-ghost" onclick={() => showExport = false}>Cancel</button>
@@ -319,5 +378,69 @@
   .form-group input[type="password"]:focus {
     outline: none;
     border-color: var(--color-primary);
+  }
+
+  /* Group selection for export */
+  .group-select-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 4px;
+  }
+
+  .group-select-header .entry-count {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .group-select-list {
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+  }
+
+  .group-select-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .group-select-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .group-select-list::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .group-checkbox {
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    transition: background-color 150ms;
+  }
+
+  .group-checkbox:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .group-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 </style>

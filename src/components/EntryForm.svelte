@@ -4,6 +4,7 @@
   import { createEntry, updateEntry as updateEntryModel, validateEntry, isTrashGroup } from '../lib/models/schema.js'
   import { generatePassword } from '../lib/crypto/crypto.js'
   import { app } from '../lib/stores/app.svelte.js'
+  import { search as searchStore } from '../lib/stores/search.svelte.js'
   import { autofocus } from '../lib/autofocus.js'
 
   let { entryId, onSave, onCancel } = $props()
@@ -39,6 +40,10 @@
         } else {
           error = 'Entry not found'
         }
+      } else {
+        // Default to the currently active group if it's a real group
+        const active = searchStore.activeGroupId
+        groupId = (active !== 'all' && active !== 'trash') ? active : ''
       }
     } catch (e) {
       error = 'Failed to load form: ' + e.message
