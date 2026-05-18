@@ -121,7 +121,14 @@
               <span class="entry-url truncate">{entry.url || '—'}</span>
             </td>
             <td>
-              <span class="entry-notes truncate">{entry.notes || '—'}</span>
+              {#if entry.notes}
+                <div class="notes-tooltip">
+                  <span class="notes-icon" title="{entry.notes}">🔍</span>
+                  <div class="tooltip-popup">{entry.notes}</div>
+                </div>
+              {:else}
+                <span>—</span>
+              {/if}
             </td>
             {#if isTrashView}
               <td>
@@ -242,9 +249,48 @@
     max-width: 200px;
   }
 
-  .entry-notes {
+  .notes-icon {
     color: var(--color-text-muted);
-    max-width: 200px;
+    cursor: help;
+    font-size: 0.95rem;
+    opacity: 0.5;
+    transition: opacity 150ms;
+  }
+
+  .notes-icon:hover {
+    opacity: 1;
+  }
+
+  .notes-tooltip {
+    position: relative;
+    display: inline-block;
+  }
+
+  .tooltip-popup {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    z-index: 100;
+    background: var(--color-surface, #1e1e2e);
+    color: var(--color-text, #cdd6f4);
+    border: 1px solid var(--color-border, #45475a);
+    border-radius: var(--radius-md, 8px);
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    min-width: 150px;
+    max-width: 300px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    transition: opacity 150ms, visibility 150ms;
+  }
+
+  .notes-tooltip:hover .tooltip-popup {
+    visibility: visible;
+    opacity: 1;
   }
 
   @media (max-width: 768px) {
