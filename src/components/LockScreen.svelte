@@ -11,6 +11,7 @@
   let error = $state('')
   let loading = $state(false)
   let isSetup = $state(false)
+  let notLocal = $derived(typeof window !== 'undefined' && window.location.protocol !== 'file:')
 
   // Check if vault was already created
   async function checkVault() {
@@ -86,6 +87,10 @@
     <div class="lock-icon">🔐</div>
     <h1>Password Vault</h1>
     <p class="subtitle">{isSetup ? 'Create your vault' : 'Unlock your vault'}</p>
+
+    {#if notLocal}
+      <div class="warning-banner" role="alert">This HTML file is intended for offline use.</div>
+    {/if}
 
     {#if error}
       <div class="error-banner" role="alert">{error}</div>
@@ -185,6 +190,17 @@
     border: 1px solid rgba(229, 72, 77, 0.4);
     border-radius: var(--radius-md);
     color: var(--color-danger);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .warning-banner {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255, 193, 7, 0.15);
+    border: 1px solid rgba(230, 168, 0, 0.5);
+    border-radius: var(--radius-md);
+    color: #b8860b;
     font-size: 0.85rem;
     text-align: center;
   }
