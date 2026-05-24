@@ -30,18 +30,20 @@ if (existsSync(faviconPath)) {
   console.log('[inline-assets] Inlined favicon.svg into index.html')
 }
 
-// Remove any other leftover asset files (e.g. icons.svg from Svelte compiler)
-const iconsPath = join(distDir, 'icons.svg')
-if (existsSync(iconsPath)) {
-  rmSync(iconsPath)
-  console.log('[inline-assets] Removed icons.svg')
-}
-
 // Remove assets directory if it exists
 const assetsDir = join(distDir, 'assets')
 if (existsSync(assetsDir)) {
   rmSync(assetsDir, { recursive: true })
   console.log('[inline-assets] Removed assets/ directory')
+}
+
+// Remove any leftover SVG files (e.g. icons.svg from old Svelte builds)
+import { readdirSync } from 'fs'
+for (const file of readdirSync(distDir)) {
+  if (file.endsWith('.svg')) {
+    rmSync(join(distDir, file))
+    console.log(`[inline-assets] Removed ${file}`)
+  }
 }
 
 console.log('[inline-assets] Done — dist/ contains only index.html')

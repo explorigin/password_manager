@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { app } from '../../../src/lib/stores/app.svelte.js'
+import { app } from '../../../src/lib/stores/app.js'
 
 describe('AppStore', () => {
   beforeEach(() => {

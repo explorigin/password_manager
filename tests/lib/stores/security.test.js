@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { startAutoLock, stopAutoLock } from '../../../src/lib/stores/security.svelte.js'
-import { app } from '../../../src/lib/stores/app.svelte.js'
-import { settings } from '../../../src/lib/stores/settings.svelte.js'
+import { startAutoLock, stopAutoLock } from '../../../src/lib/stores/security.js'
+import { app } from '../../../src/lib/stores/app.js'
+import { settings } from '../../../src/lib/stores/settings.js'
 
 // Reset singleton state before each test
 function resetState() {

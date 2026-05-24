@@ -5,11 +5,16 @@
  * page reloads. Defaults are used until the user explicitly saves.
  */
 
+import { Store } from './store.js'
 import { getSetting, saveSetting } from '../storage/db.js'
 
-export class SettingsStore {
-  autoLockMinutes = $state(5)
-  lockOnTabSwitch = $state(true)
+export class SettingsStore extends Store {
+  constructor() {
+    super({
+      autoLockMinutes: 5,
+      lockOnTabSwitch: true,
+    })
+  }
 
   /**
    * Load persisted settings from IndexedDB.

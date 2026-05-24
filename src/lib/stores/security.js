@@ -2,8 +2,8 @@
  * Security utilities: auto-lock timer, visibility change detection, cleanup.
  */
 
-import { app } from './app.svelte.js'
-import { settings } from './settings.svelte.js'
+import { app } from './app.js'
+import { settings } from './settings.js'
 
 let autoLockTimer = null
 
@@ -80,4 +80,3 @@ export function stopAutoLock() {
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   window.removeEventListener('beforeunload', clearKeyOnExit)
 }
-

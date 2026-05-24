@@ -1,9 +1,9 @@
 /**
- * Action that autofocuses an element after mount when the condition is truthy.
+ * Focus an element after mount when the condition is truthy.
  * Uses a microtask to ensure the element is fully rendered.
  */
-export function autofocus(node, condition = true) {
-  if (condition) {
-    queueMicrotask(() => node.focus())
+export function autofocus(el, condition = true) {
+  if (el && condition) {
+    queueMicrotask(() => el.focus())
   }
 }

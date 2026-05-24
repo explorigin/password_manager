@@ -33,6 +33,7 @@ The build produces a **single `dist/index.html`** file with all JavaScript, CSS,
 
 The single-file output is handled by [`vite-plugin-singlefile`](https://www.npmjs.com/package/vite-plugin-singlefile) for JS/CSS inlining, plus a post-build script that inlines the favicon SVG and removes leftover asset files.
 
+ 
 
 ### Encryption Flow
 

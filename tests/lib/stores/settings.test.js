@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { settings } from '../../../src/lib/stores/settings.svelte.js'
+import { settings } from '../../../src/lib/stores/settings.js'
 import { saveSetting, getSetting } from '../../../src/lib/storage/db.js'
 
 beforeEach(() => {

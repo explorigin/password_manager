@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { search } from '../../../src/lib/stores/search.svelte.js'
+import { search } from '../../../src/lib/stores/search.js'
 
 describe('SearchStore', () => {
   beforeEach(() => {
